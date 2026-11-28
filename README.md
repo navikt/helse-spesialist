@@ -1,10 +1,22 @@
 # Spesialist
 
-![Bygg og deploy](https://github.com/navikt/helse-spesialist/workflows/Spesialist/badge.svg)
+![Bygg og deploy](https://github.com/navikt/helse-spesialist/actions/workflows/main-spesialist.yml/badge.svg)
 
-## Beskrivelse
+Backend for saksbehandlingen av sykepenger. Spesialist tar imot perioder som Spleis trenger godkjenning for, lager oppgaver til saksbehandlerne og gir Speil det den trenger for å vise saken og registrere hva saksbehandleren gjør.
 
-Backend for saksbehandling av sykepengesøknader
+## Hva appen gjør
+
+- **Godkjenning:** Når Spleis ber om godkjenning av en periode, henter Spesialist opplysninger om personen og saken. Deretter godkjenner den perioden automatisk, eller lager en oppgave til saksbehandler.
+- **Saksbehandling:** Gir Speil et API for saksbildet, oppgaver, tildeling, varsler, notater og totrinnsvurdering.
+- **Saksbehandlerens handlinger:** Sender vedtak, avvisninger, overstyringer, skjønnsfastsettelser, annulleringer og lignende videre til Spleis.
+
+## Integrasjoner
+
+- **Mottar** behovet `Godkjenning` og hendelser om vedtaksperioder, behandlinger og utbetalinger fra Spleis på rapiden. Mottar også hendelser om blant annet endret adressebeskyttelse, skjerming, Gosys-oppgaver, tilbakedaterte sykmeldinger og stans av automatisk behandling.
+- **Spør** etter opplysninger med behov på rapiden: personinfo, vergemål, egen ansatt, fullmakt, åpne oppgaver i Gosys, arbeidsforhold, inntekter, risikovurdering og avviksvurdering. Sparkel-appene og Spinnvill svarer på de fleste.
+- **Henter** saksbildet fra Spleis, identer og personinfo fra Speed, behandlende enhet fra sparkel-norg, forsikring fra sp-forsikring, Infotrygd-perioder fra sparkel-sykepengeperioder-api, reservasjon fra kontakt- og reservasjonsregisteret, tilgangsgrupper fra Entra ID og tilgangskontroll fra tilgangsmaskinen.
+- **Svarer** på godkjenningsbehovet og **sender** saksbehandlerens handlinger og hendelser om oppgaver på rapiden.
+- **Svarer** på HTTP-kall fra Speil.
 
 ## Moduler
 
@@ -88,7 +100,7 @@ Spørsmål knyttet til koden eller prosjektet kan stilles som issues her på Git
 ### For NAV-ansatte
 
 Interne henvendelser kan sendes via Slack i
-kanalen [#team-sas-værsågod](https://nav-it.slack.com/archives/C019637N90X).
+kanalen [#sykepenger-værsågod](https://nav-it.slack.com/archives/C019637N90X).
 
 ## Kode generert av GitHub Copilot
 
