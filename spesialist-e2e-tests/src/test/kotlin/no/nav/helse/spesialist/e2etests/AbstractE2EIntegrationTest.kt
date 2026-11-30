@@ -9,6 +9,7 @@ import no.nav.helse.modell.vedtaksperiode.Inntektskilde
 import no.nav.helse.modell.vedtaksperiode.Periodetype
 import no.nav.helse.modell.vedtaksperiode.Yrkesaktivitetstype
 import no.nav.helse.spesialist.db.DataSourceDbQuery
+import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.Saksbehandler
 import no.nav.helse.spesialist.domain.testfixtures.testdata.lagSaksbehandler
 import no.nav.helse.spesialist.domain.tilgangskontroll.Brukerrolle
@@ -102,7 +103,7 @@ abstract class AbstractE2EIntegrationTest {
         arbeidsgiverbeløp: Int = 20000,
         personbeløp: Int = 0,
         maksdato: LocalDate = LocalDate.of(2018, 12, 1),
-        dagerUtenVurderingAvOppholdskrav: List<LocalDate> = emptyList(),
+        grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkår.Id? = null,
         tilleggsmeldinger: TilleggsmeldingReceiver.() -> Unit = {},
     ): Vedtaksperiode {
         personSenderSøknad()
@@ -125,7 +126,7 @@ abstract class AbstractE2EIntegrationTest {
             inntektskilde = inntektskilde,
             utbetalingtype = utbetalingtype,
             maksdato = maksdato,
-            dagerUtenVurderingAvOppholdskrav = dagerUtenVurderingAvOppholdskrav,
+            grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId,
         )
         return vedtaksperiode
     }
@@ -489,7 +490,7 @@ abstract class AbstractE2EIntegrationTest {
         inntektskilde: Inntektskilde = Inntektskilde.EN_ARBEIDSGIVER,
         utbetalingtype: Utbetalingtype = Utbetalingtype.UTBETALING,
         maksdato: LocalDate = LocalDate.of(2018, 12, 1),
-        dagerUtenVurderingAvOppholdskrav: List<LocalDate> = emptyList(),
+        grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkår.Id? = null,
     ) {
         testRapid.publish(
             testContext.person.fødselsnummer,
@@ -507,7 +508,7 @@ abstract class AbstractE2EIntegrationTest {
                 inntektskilde = inntektskilde,
                 utbetalingtype = utbetalingtype,
                 maksdato = maksdato,
-                dagerUtenVurderingAvOppholdskrav = dagerUtenVurderingAvOppholdskrav,
+                grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId,
             ),
         )
     }

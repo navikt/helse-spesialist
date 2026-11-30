@@ -32,6 +32,7 @@ dependencies {
     testImplementation(testFixtures(project(":clients:spesialist-client-krr")))
     testImplementation(testFixtures(project(":clients:spesialist-client-sparkel-norg")))
     testImplementation(testFixtures(project(":clients:spesialist-client-sparkel-sykepengeperioder")))
+    testImplementation(testFixtures(project(":clients:spesialist-client-sp-avslagsdager")))
     testImplementation(testFixtures(project(":clients:spesialist-client-sp-forsikring")))
     testImplementation(testFixtures(project(":clients:spesialist-client-spleis")))
     testImplementation(testFixtures(project(":clients:spesialist-client-speed")))

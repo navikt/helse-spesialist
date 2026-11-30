@@ -43,6 +43,7 @@ class IntegrationTestFixture {
     val meldingPubliserer = InMemoryMeldingPubliserer()
     val personPseudoIdProvider = InMemoryPersonPseudoIdProvider()
     val populasjonstilgangskontrollProvider = InMemoryPopulasjonstilgangskontrollProvider()
+    val grunnlagForLøpendeVilkårHenter = FakeGrunnlagForLøpendeVilkårHenter()
 
     companion object {
         val mockOAuth2Server = MockOAuth2Server().also(MockOAuth2Server::start)
@@ -100,6 +101,7 @@ class IntegrationTestFixture {
             krrRegistrertStatusHenter = krrRegistrertStatusHenterMock,
             behandlendeEnhetHenter = behandlendeEnhetHenterMock,
             forsikringsvurderingHenter = forsikringsvurderingHenterMock,
+            grunnlagForLøpendeVilkårHenter = grunnlagForLøpendeVilkårHenter,
             alleIdenterHenter = alleIdenterHenterMock,
             tilgangsgrupperTilBrukerroller = tilgangsgrupperTilBrukerroller,
             tilgangsgrupperTilTilganger = tilgangsgrupperTilTilganger,

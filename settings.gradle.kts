@@ -10,6 +10,7 @@ include(
     ":clients:spesialist-client-sparkel-sykepengeperioder",
     ":clients:spesialist-client-speed",
     ":clients:spesialist-client-sp-forsikring",
+    ":clients:spesialist-client-sp-avslagsdager",
     ":clients:spesialist-client-spleis",
     ":clients:spesialist-client-personpseudoid",
     ":clients:spesialist-client-tilgangsmaskinen",

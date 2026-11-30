@@ -37,6 +37,9 @@ spec:
         - application: sp-forsikring
           namespace: tbd
           cluster: dev-gcp
+        - application: sp-avslagsdager
+          namespace: tbd
+          cluster: dev-gcp
         - application: speed-api
           namespace: tbd
           cluster: dev-gcp
@@ -99,6 +102,8 @@ spec:
       value: "api://dev-gcp.team-rocket.digdir-krr-proxy/.default"
     - name: SP_FORSIKRING_SCOPE
       value: "api://dev-gcp.tbd.sp-forsikring/.default"
+    - name: SP_AVSLAGSDAGER_SCOPE
+      value: "api://dev-gcp.tbd.sp-avslagsdager/.default"
     - name: SPEED_SCOPE
       value: "api://dev-gcp.tbd.speed-api/.default"
     - name: SPARKEL_NORG_SCOPE

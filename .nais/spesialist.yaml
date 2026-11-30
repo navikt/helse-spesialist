@@ -64,6 +64,8 @@ spec:
       value: "http://digdir-krr-proxy.team-rocket.svc.cluster.local"
     - name: SP_FORSIKRING_API_URL
       value: "http://sp-forsikring"
+    - name: SP_AVSLAGSDAGER_BASE_URL
+      value: "http://sp-avslagsdager"
     - name: SPEED_API_URL
       value: "http://speed-api"
     - name: SPARKEL_NORG_API_URL

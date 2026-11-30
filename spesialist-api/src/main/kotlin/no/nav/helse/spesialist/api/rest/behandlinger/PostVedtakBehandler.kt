@@ -27,11 +27,12 @@ import no.nav.helse.spesialist.api.rest.behandlinger.ApiPostVedtakErrorCode.TOTR
 import no.nav.helse.spesialist.api.rest.behandlinger.ApiPostVedtakErrorCode.VARSEL_MANGLER_VARSELDEFINISJON
 import no.nav.helse.spesialist.api.rest.behandlinger.ApiPostVedtakErrorCode.VARSLER_MANGLER_VURDERING
 import no.nav.helse.spesialist.api.rest.behandlinger.ApiPostVedtakErrorCode.VEDTAK_ALLEREDE_FATTET
+import no.nav.helse.spesialist.api.rest.harDagerTilVurdering
 import no.nav.helse.spesialist.api.rest.resources.Behandlinger
+import no.nav.helse.spesialist.application.GrunnlagForLøpendeVilkårHenter
 import no.nav.helse.spesialist.application.Outbox
 import no.nav.helse.spesialist.application.VarselRepository
 import no.nav.helse.spesialist.application.VarseldefinisjonRepository
-import no.nav.helse.spesialist.application.logg.logg
 import no.nav.helse.spesialist.application.logg.loggInfo
 import no.nav.helse.spesialist.domain.Behandling
 import no.nav.helse.spesialist.domain.Identitetsnummer
@@ -51,6 +52,7 @@ import java.time.LocalDateTime
 
 class PostVedtakBehandler(
     private val environmentToggles: EnvironmentToggles,
+    private val grunnlagForLøpendeVilkårHenter: GrunnlagForLøpendeVilkårHenter,
 ) : PostBehandler<Behandlinger.BehandlingId.Vedtak, ApiVedtakRequest, Unit, ApiPostVedtakErrorCode> {
     override val tag = Tags.BEHANDLINGER
 
@@ -86,23 +88,27 @@ class PostVedtakBehandler(
             val saksbehandlerSomFattetVedtaket: Saksbehandler
             val beslutter: Saksbehandler?
 
-            var vedtak: Vedtak? =
-                kallKontekst.transaksjon.vedtakRepository.finnOrNull(spleisBehandlingId)?.also {
-                    if (it.behandletAvSpleis) {
-                        logg.info("Det er allerede fattet vedtak for behandlingen, og spleis har behandlet det")
-                        return RestResponse.Error(VEDTAK_ALLEREDE_FATTET)
-                    } else {
-                        logg.info("Det er tidligere forsøkt å fatte vedtak for behandlingen, men spesialist har ikke sett at spleis har behandlet svar på godkjenningsbehovet")
-                        it.oppdaterTidspunkt()
-                    }
-                }
+            val eksisterendeVedtak = kallKontekst.transaksjon.vedtakRepository.finnOrNull(spleisBehandlingId)
+            if (eksisterendeVedtak?.behandletAvSpleis == true) {
+                loggInfo("Det er allerede fattet vedtak for behandlingen, og spleis har behandlet det")
+                return RestResponse.Error(VEDTAK_ALLEREDE_FATTET)
+            }
+
             val oppgave =
                 kallKontekst.transaksjon.oppgaveRepository.finnOrNull(spleisBehandlingId)
                     ?: return RestResponse.Error(OPPGAVE_IKKE_FUNNET)
             if (oppgave.tilstand !in setOf(Oppgave.Tilstand.AvventerSaksbehandler, Oppgave.Tilstand.AvventerSystem)) {
                 return RestResponse.Error(OPPGAVE_FEIL_TILSTAND)
             }
+            if (kallKontekst.harDagerTilVurdering(oppgave, person.id, grunnlagForLøpendeVilkårHenter)) {
+                return RestResponse.Error(DAGER_MANGLER_VURDERING_AV_OPPHOLDSKRAV)
+            }
 
+            var vedtak: Vedtak? =
+                eksisterendeVedtak?.also {
+                    loggInfo("Det er tidligere forsøkt å fatte vedtak for behandlingen, men spesialist har ikke sett at spleis har behandlet svar på godkjenningsbehovet")
+                    it.oppdaterTidspunkt()
+                }
             if (totrinnsvurdering != null) {
                 beslutter = kallKontekst.saksbehandler
                 saksbehandlerSomFattetVedtaket =
@@ -169,8 +175,6 @@ class PostVedtakBehandler(
         outbox: Outbox,
     ) {
         if (overlapperMedInfotrygd()) throw FattVedtakException(OVERLAPPER_MED_INFOTRYGD)
-        val godkjenningsbehov = transaksjon.meldingDao.finnGodkjenningsbehov(oppgave.godkjenningsbehovId).data()
-        if (godkjenningsbehov.dagerUtenVurderingAvOppholdskrav.isNotEmpty()) throw FattVedtakException(DAGER_MANGLER_VURDERING_AV_OPPHOLDSKRAV)
         val saksbehandlerOid = saksbehandler.id
         validerOgGodkjennVarsler(
             behandlingRepository = transaksjon.behandlingRepository,

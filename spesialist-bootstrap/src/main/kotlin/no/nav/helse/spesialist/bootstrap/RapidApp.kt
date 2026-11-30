@@ -16,6 +16,7 @@ import no.nav.helse.spesialist.client.personpseudoid.ClientPersonPseudoIdModule
 import no.nav.helse.spesialist.client.personpseudoid.ValkeyPersonPseudoIdProvider
 import no.nav.helse.spesialist.client.sparkel.norg.ClientSparkelNorgModule
 import no.nav.helse.spesialist.client.sparkel.sykepengeperioder.ClientSparkelSykepengeperioderModule
+import no.nav.helse.spesialist.client.spavslagsdager.ClientSpAvslagsdagerModule
 import no.nav.helse.spesialist.client.speed.ClientSpeedModule
 import no.nav.helse.spesialist.client.spforsikring.ClientSpForsikringModule
 import no.nav.helse.spesialist.client.spleis.ClientSpleisModule
@@ -72,6 +73,11 @@ fun main() {
                     ClientSpForsikringModule.Configuration(
                         apiUrl = env.getValue("SP_FORSIKRING_API_URL"),
                         scope = env.getValue("SP_FORSIKRING_SCOPE"),
+                    ),
+                clientSpAvslagsdager =
+                    ClientSpAvslagsdagerModule.Configuration(
+                        baseUrl = env.getValue("SP_AVSLAGSDAGER_BASE_URL"),
+                        scope = env.getValue("SP_AVSLAGSDAGER_SCOPE"),
                     ),
                 clientSpleis =
                     ClientSpleisModule.Configuration(
@@ -215,6 +221,11 @@ class RapidApp {
                 configuration = configuration.clientSpForsikring,
                 accessTokenProvider = clientEntraIdModule.accessTokenProvider,
             )
+        val clientSpAvslagsdagerModule =
+            ClientSpAvslagsdagerModule(
+                configuration = configuration.clientSpAvslagsdager,
+                accessTokenProvider = clientEntraIdModule.accessTokenProvider,
+            )
 
         val clientSpleisModule =
             ClientSpleisModule(
@@ -259,6 +270,7 @@ class RapidApp {
                 behandlendeEnhetHenter = clientSparkelNorgModule.behandlendeEnhetHenter,
                 forsikringsvurderingHenter = clientSpForsikringModule.spForsikringClientForsikringsvurderingHenter,
                 alleIdenterHenter = clientSpeedModule.alleIdenterHenter,
+                grunnlagForLøpendeVilkårHenter = clientSpAvslagsdagerModule.grunnlagForLøpendeVilkårHenter,
                 tilgangsgrupperTilBrukerroller = configuration.tilgangsgrupperTilBrukerroller,
                 tilgangsgrupperTilTilganger = configuration.tilgangsgrupperTilTilganger,
                 personinfoHenter = clientSpeedModule.personinfoHenter,

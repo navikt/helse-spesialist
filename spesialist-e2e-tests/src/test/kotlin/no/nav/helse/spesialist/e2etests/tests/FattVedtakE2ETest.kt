@@ -11,7 +11,6 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import java.math.BigDecimal
-import java.time.LocalDate
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -37,14 +36,15 @@ class FattVedtakE2ETest : AbstractE2EIntegrationTest() {
     }
 
     @Test
-    fun `saksbehandler kan ikke fatte vedtak når dager mangler vurdering av oppholdskravet`() {
+    fun `saksbehandler kan ikke fatte vedtak når RV_SØ_8 ikke er vurdert`() {
         // Given:
-        søknadOgGodkjenningbehovKommerInn(dagerUtenVurderingAvOppholdskrav = listOf(LocalDate.of(2018, 1, 22)))
+        søknadOgGodkjenningbehovKommerInn {
+            aktivitetsloggNyAktivitet(listOf("RV_SØ_8"))
+        }
 
         // When:
         medPersonISpeil {
             saksbehandlerTildelerSegSaken() // Må til for å "opprette" saksbehandler
-            saksbehandlerGodkjennerAlleVarsler()
             assertThrows<AssertionError> {
                 saksbehandlerFatterVedtak(førsteVedtaksperiode().spleisBehandlingId!!)
             }.also {

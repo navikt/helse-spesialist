@@ -18,6 +18,7 @@ import no.nav.helse.modell.utbetaling.Utbetalingtype
 import no.nav.helse.modell.varsel.VurderEnhetUtland
 import no.nav.helse.modell.vergemal.VurderVergemålOgFullmakt
 import no.nav.helse.spesialist.application.ForsikringsvurderingHenter
+import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.Identitetsnummer
 import no.nav.helse.spesialist.domain.Periode
 import no.nav.helse.spesialist.domain.SpleisBehandlingId
@@ -44,7 +45,7 @@ class Godkjenningsbehov(
     val forsikringsvurderingId: UUID?,
     val opptjeningsvurderingId: UUID?,
     private val tags: List<String>,
-    private val dagerUtenVurderingAvOppholdskrav: List<LocalDate>,
+    val grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkår.Id?,
     val periodeFom: LocalDate,
     val periodeTom: LocalDate,
     val periodetype: Periodetype,
@@ -86,7 +87,7 @@ class Godkjenningsbehov(
             vilkårsgrunnlagId = vilkårsgrunnlagId,
             forsikringsvurderingId = forsikringsvurderingId,
             tags = tags,
-            dagerUtenVurderingAvOppholdskrav = dagerUtenVurderingAvOppholdskrav,
+            grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId,
             periodeFom = periodeFom,
             periodeTom = periodeTom,
             periodetype = periodetype,
@@ -133,11 +134,11 @@ class Godkjenningsbehov(
                         ?.takeUnless { it.isNull }
                         ?.asUUID(),
                 tags = godkjenning["tags"].toList().map { it.asString() },
-                dagerUtenVurderingAvOppholdskrav =
-                    godkjenning["dagerUtenVurderingAvOppholdskrav"]
-                        ?.toList()
-                        ?.map { it.asLocalDate() }
-                        .orEmpty(),
+                grunnlagForLøpendeVilkårId =
+                    godkjenning["grunnlagForLøpendeVilkårId"]
+                        ?.takeUnless { it.isNull }
+                        ?.asUUID()
+                        ?.let(GrunnlagForLøpendeVilkår::Id),
                 periodeFom = godkjenning["periodeFom"].asLocalDate(),
                 periodeTom = godkjenning["periodeTom"].asLocalDate(),
                 periodetype = godkjenning["periodetype"].asEnum<Periodetype>(),

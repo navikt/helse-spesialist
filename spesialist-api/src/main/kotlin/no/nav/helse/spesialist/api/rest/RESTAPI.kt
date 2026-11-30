@@ -60,6 +60,7 @@ fun Routing.restRoutes(
     krrRegistrertStatusHenter: KrrRegistrertStatusHenter,
     behandlendeEnhetHenter: BehandlendeEnhetHenter,
     forsikringsvurderingHenter: ForsikringsvurderingHenter,
+    grunnlagForLøpendeVilkårHenter: GrunnlagForLøpendeVilkårHenter,
     infotrygdperiodeHenter: InfotrygdperiodeHenter,
     alleIdenterHenter: AlleIdenterHenter,
     personinfoHenter: PersoninfoHenter,
@@ -91,7 +92,7 @@ fun Routing.restRoutes(
 
             put(PutPåVentBehandler(), restAdapter)
             delete(DeletePåVentBehandler(), restAdapter)
-            post(PostSendTilGodkjenningBehandler(), restAdapter)
+            post(PostSendTilGodkjenningBehandler(grunnlagForLøpendeVilkårHenter), restAdapter)
             post(PostSendIReturBehandler(), restAdapter)
 
             get(GetAktivOppgaveForPersonBehandler(), restAdapter)
@@ -122,7 +123,7 @@ fun Routing.restRoutes(
 
             post(PostSykepengegrunnlagBehandler(), restAdapter)
 
-            post(PostVedtakBehandler(environmentToggles), restAdapter)
+            post(PostVedtakBehandler(environmentToggles, grunnlagForLøpendeVilkårHenter), restAdapter)
             post(PostForkastingBehandler(), restAdapter)
 
             get(GetRisikovurderingForVedtaksperiodeBehandler(), restAdapter)

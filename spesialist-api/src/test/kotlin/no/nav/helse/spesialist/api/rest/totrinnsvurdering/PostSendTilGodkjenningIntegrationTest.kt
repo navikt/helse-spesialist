@@ -6,14 +6,21 @@ import io.ktor.http.HttpStatusCode
 import no.nav.helse.db.VedtakBegrunnelseTypeFraDatabase
 import no.nav.helse.modell.periodehistorikk.AvventerTotrinnsvurdering
 import no.nav.helse.spesialist.api.IntegrationTestFixture
+import no.nav.helse.spesialist.application.testfixtures.lagGodkjenningsbehov
 import no.nav.helse.spesialist.application.testing.assertJsonEquals
+import no.nav.helse.spesialist.domain.Behandling
+import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
+import no.nav.helse.spesialist.domain.Person
 import no.nav.helse.spesialist.domain.Totrinnsvurdering
 import no.nav.helse.spesialist.domain.TotrinnsvurderingTilstand
 import no.nav.helse.spesialist.domain.Varsel
 import no.nav.helse.spesialist.domain.Varselvurdering
+import no.nav.helse.spesialist.domain.Vedtaksperiode
 import no.nav.helse.spesialist.domain.oppgave.Egenskap
+import no.nav.helse.spesialist.domain.oppgave.Oppgave
 import no.nav.helse.spesialist.domain.testfixtures.jan
 import no.nav.helse.spesialist.domain.testfixtures.lagBehandling
+import no.nav.helse.spesialist.domain.testfixtures.lagGrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.testfixtures.lagOppgave
 import no.nav.helse.spesialist.domain.testfixtures.lagSpleisBehandlingId
 import no.nav.helse.spesialist.domain.testfixtures.lagVarsel
@@ -25,9 +32,11 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertInstanceOf
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.UUID
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PostSendTilGodkjenningIntegrationTest {
@@ -193,12 +202,7 @@ class PostSendTilGodkjenningIntegrationTest {
                 vurdering = Varselvurdering(saksbehandler.id, LocalDateTime.now(), varseldefinisjon.id),
             ),
         )
-        val oppgave =
-            lagOppgave(
-                behandlingId = behandling.spleisBehandlingId!!,
-                godkjenningsbehovId = UUID.randomUUID(),
-                vedtaksperiodeId = vedtaksperiode.id,
-            ).also(sessionContext.oppgaveRepository::lagre)
+        val oppgave = lagOppgaveMedBehov(behandling, vedtaksperiode)
         val totrinnsvurdering = Totrinnsvurdering.ny(person.id.value)
         sessionContext.totrinnsvurderingRepository.lagre(totrinnsvurdering)
 
@@ -242,12 +246,7 @@ class PostSendTilGodkjenningIntegrationTest {
         sessionContext.behandlingRepository.lagre(behandling)
         val tidligereSaksbehandler = lagSaksbehandler()
         val tidligereBeslutter = lagSaksbehandler().also(sessionContext.saksbehandlerRepository::lagre)
-        val oppgave =
-            lagOppgave(
-                behandlingId = behandling.spleisBehandlingId!!,
-                godkjenningsbehovId = UUID.randomUUID(),
-                vedtaksperiodeId = vedtaksperiode.id,
-            ).also(sessionContext.oppgaveRepository::lagre)
+        val oppgave = lagOppgaveMedBehov(behandling, vedtaksperiode)
         val totrinnsvurdering = Totrinnsvurdering.ny(person.id.value)
         totrinnsvurdering.sendTilBeslutter(oppgave.id.value, tidligereSaksbehandler.id)
         totrinnsvurdering.sendIRetur(oppgave.id.value, tidligereBeslutter.id)
@@ -338,4 +337,63 @@ class PostSendTilGodkjenningIntegrationTest {
             response.bodyAsJsonNode!!,
         )
     }
+
+    @Test
+    fun `sender ikke til beslutter så lenge grunnlaget har dager til vurdering`() {
+        val (person, oppgave) = lagOppgaveTilTotrinnsvurdering(dagerTilVurdering = listOf(1 jan 2021))
+
+        val response = sendTilGodkjenning(oppgave)
+
+        assertEquals(HttpStatusCode.BadRequest.value, response.status)
+        assertJsonEquals(
+            """
+            {
+              "type": "about:blank",
+              "status": 400,
+              "title": "Dager med opphold utenfor EØS mangler vurdering av oppholdskravet",
+              "code": "DAGER_MANGLER_VURDERING_AV_OPPHOLDSKRAV"
+            }
+            """.trimIndent(),
+            response.bodyAsJsonNode!!,
+        )
+        assertFalse(Egenskap.BESLUTTER in sessionContext.oppgaveRepository.finnOrNull(oppgave.id)!!.egenskaper)
+        assertEquals(
+            TotrinnsvurderingTilstand.AVVENTER_SAKSBEHANDLER,
+            sessionContext.totrinnsvurderingRepository.finnAktivForPersonOrNull(person.id.value)!!.tilstand,
+        )
+    }
+
+    @Test
+    fun `sender til beslutter når grunnlaget ikke har dager til vurdering`() {
+        val (_, oppgave) = lagOppgaveTilTotrinnsvurdering(dagerTilVurdering = emptyList())
+
+        assertEquals(HttpStatusCode.NoContent.value, sendTilGodkjenning(oppgave).status)
+        assertTrue(Egenskap.BESLUTTER in sessionContext.oppgaveRepository.finnOrNull(oppgave.id)!!.egenskaper)
+    }
+
+    private fun lagOppgaveTilTotrinnsvurdering(dagerTilVurdering: List<LocalDate>): Pair<Person, Oppgave> {
+        val person = lagPerson().also(sessionContext.personRepository::lagre)
+        val vedtaksperiode = lagVedtaksperiode(identitetsnummer = person.id).also(sessionContext.vedtaksperiodeRepository::lagre)
+        val behandling = lagBehandling(vedtaksperiodeId = vedtaksperiode.id).also(sessionContext.behandlingRepository::lagre)
+        val grunnlag = lagGrunnlagForLøpendeVilkår(dagerTilVurdering = dagerTilVurdering)
+        integrationTestFixture.grunnlagForLøpendeVilkårHenter.grunnlag[grunnlag.id] = grunnlag
+        val oppgave = lagOppgaveMedBehov(behandling, vedtaksperiode, grunnlag.id)
+        sessionContext.totrinnsvurderingRepository.lagre(Totrinnsvurdering.ny(person.id.value))
+        return person to oppgave
+    }
+
+    private fun lagOppgaveMedBehov(
+        behandling: Behandling,
+        vedtaksperiode: Vedtaksperiode,
+        grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkår.Id? = null,
+    ): Oppgave {
+        val behov = lagGodkjenningsbehov(behandling, vedtaksperiode, grunnlagForLøpendeVilkårId).also(sessionContext.meldingDao::lagre)
+        return lagOppgave(behandling.spleisBehandlingId!!, behov.id, vedtaksperiode.id).also(sessionContext.oppgaveRepository::lagre)
+    }
+
+    private fun sendTilGodkjenning(oppgave: Oppgave) =
+        integrationTestFixture.post(
+            url = "/api/oppgaver/${oppgave.id.value}/totrinnsvurdering/send-til-godkjenning",
+            body = """{"begrunnelse":"En begrunnelse"}""",
+        )
 }

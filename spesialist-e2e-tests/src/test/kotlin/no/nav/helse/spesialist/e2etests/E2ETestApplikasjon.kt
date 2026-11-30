@@ -16,6 +16,7 @@ import no.nav.helse.spesialist.client.krr.testfixtures.ClientKRRModuleIntegation
 import no.nav.helse.spesialist.client.personpseudoid.PersonPseudoIdTestFixture
 import no.nav.helse.spesialist.client.sparkel.norg.testfixtures.ClientSparkelNorgModuleIntegrationTestFixture
 import no.nav.helse.spesialist.client.sparkel.sykepengeperioder.testfixtures.ClientSparkelSykepengeperioderModuleIntegrationTestFixture
+import no.nav.helse.spesialist.client.spavslagsdager.testfixtures.ClientSpAvslagsdagerModuleIntegrationTestFixture
 import no.nav.helse.spesialist.client.speed.testfixtures.ClientSpeedModuleIntegrationTestFixture
 import no.nav.helse.spesialist.client.spforsikring.testfixtures.ClientSpForsikringModuleIntegrationTestFixture
 import no.nav.helse.spesialist.client.spleis.testfixtures.ClientSpleisModuleIntegrationTestFixture
@@ -52,6 +53,7 @@ object E2ETestApplikasjon {
                     clientSparkelSykepengeperioder = ClientSparkelSykepengeperioderModuleIntegrationTestFixture.moduleConfiguration,
                     clientSpleis = ClientSpleisModuleIntegrationTestFixture.moduleConfiguration,
                     clientSpForsikring = ClientSpForsikringModuleIntegrationTestFixture.moduleConfiguration,
+                    clientSpAvslagsdager = ClientSpAvslagsdagerModuleIntegrationTestFixture.moduleConfiguration,
                     db = DBTestFixture.database.dbModuleConfiguration,
                     kafka = KafkaModuleTestRapidTestFixture.moduleConfiguration,
                     environmentToggles =

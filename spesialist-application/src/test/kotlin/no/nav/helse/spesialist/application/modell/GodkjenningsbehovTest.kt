@@ -2,9 +2,10 @@ package no.nav.helse.spesialist.application.modell
 
 import no.nav.helse.modell.person.vedtaksperiode.SpleisBehandling
 import no.nav.helse.modell.vedtaksperiode.Godkjenningsbehov
+import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertNull
-import java.time.LocalDate
+import org.junit.jupiter.api.assertThrows
 import java.util.UUID
 import kotlin.test.assertEquals
 
@@ -57,15 +58,34 @@ class GodkjenningsbehovTest {
     }
 
     @Test
-    fun `skal kunne parse godkjenningsbehov med dager uten vurdering av oppholdskravet`() {
+    fun `skal kunne parse godkjenningsbehov med grunnlag for løpende vilkår`() {
         val behov = Godkjenningsbehov.fraJson(godkjenningMedSpleisperioderMedYrkesaktivitet)
-        assertEquals(listOf(LocalDate.parse("2018-01-22"), LocalDate.parse("2018-01-23")), behov.data().dagerUtenVurderingAvOppholdskrav)
+        assertEquals(
+            GrunnlagForLøpendeVilkår.Id(UUID.fromString("7985877c-7ddc-4b25-84cb-496a69d85267")),
+            behov.data().grunnlagForLøpendeVilkårId,
+        )
     }
 
     @Test
-    fun `godkjenningsbehov uten dager uten vurdering av oppholdskravet gir tom liste`() {
+    fun `godkjenningsbehov uten grunnlag for løpende vilkår gir null`() {
         val behov = Godkjenningsbehov.fraJson(godkjenningMedSpleisperioderUtenYrkesaktivitet)
-        assertEquals(emptyList(), behov.data().dagerUtenVurderingAvOppholdskrav)
+        assertNull(behov.data().grunnlagForLøpendeVilkårId)
+    }
+
+    @Test
+    fun `godkjenningsbehov med null grunnlag for løpende vilkår gir null`() {
+        val json =
+            godkjenningMedSpleisperioderMedYrkesaktivitet.replace(
+                "\"7985877c-7ddc-4b25-84cb-496a69d85267\"",
+                "null",
+            )
+        assertNull(Godkjenningsbehov.fraJson(json).data().grunnlagForLøpendeVilkårId)
+    }
+
+    @Test
+    fun `ugyldig grunnlag for løpende vilkår avvises`() {
+        val json = godkjenningMedSpleisperioderMedYrkesaktivitet.replace("7985877c-7ddc-4b25-84cb-496a69d85267", "ugyldig")
+        assertThrows<IllegalArgumentException> { Godkjenningsbehov.fraJson(json) }
     }
 }
 
@@ -135,7 +155,7 @@ private val godkjenningMedSpleisperioderMedYrkesaktivitet =
   "@opprettet" : "2026-07-17T09:46:43.461492",
   "@event_name" : "behov",
   "Godkjenning" : {
-    "dagerUtenVurderingAvOppholdskrav" : [ "2018-01-22", "2018-01-23" ],
+    "grunnlagForLøpendeVilkårId" : "7985877c-7ddc-4b25-84cb-496a69d85267",
     "tags" : [ "Førstegangsbehandling", "Arbeidsgiverutbetaling", "ArbeidsgiverØnskerRefusjon", "Innvilget", "EnArbeidsgiver" ],
     "kanAvvises" : true,
     "periodeFom" : "2018-01-03",

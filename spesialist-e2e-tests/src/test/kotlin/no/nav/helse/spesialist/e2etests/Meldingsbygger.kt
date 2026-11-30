@@ -5,6 +5,7 @@ import no.nav.helse.modell.utbetaling.Utbetalingtype
 import no.nav.helse.modell.vedtaksperiode.Inntektskilde
 import no.nav.helse.modell.vedtaksperiode.Periodetype
 import no.nav.helse.modell.vedtaksperiode.Yrkesaktivitetstype
+import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.SpleisBehandlingId
 import no.nav.helse.spesialist.e2etests.context.Arbeidsgiver
 import no.nav.helse.spesialist.e2etests.context.Person
@@ -111,7 +112,7 @@ object Meldingsbygger {
         inntektskilde: Inntektskilde = Inntektskilde.EN_ARBEIDSGIVER,
         utbetalingtype: Utbetalingtype = Utbetalingtype.UTBETALING,
         maksdato: LocalDate = LocalDate.of(2018, 12, 1),
-        dagerUtenVurderingAvOppholdskrav: List<LocalDate> = emptyList(),
+        grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkår.Id? = null,
     ): String {
         val meldingsnavn = "Godkjenningsbehov"
         return Testmeldingfabrikk.lagGodkjenningsbehov(
@@ -134,7 +135,7 @@ object Meldingsbygger {
             vilkårsgrunnlagId = vilkårsgrunnlagId,
             tags = tags,
             foreløpigBeregnetSluttPåSykepenger = maksdato,
-            dagerUtenVurderingAvOppholdskrav = dagerUtenVurderingAvOppholdskrav,
+            grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId,
             perioderMedSammeSkjæringstidspunkt =
                 (perioderMedSammeSkjæringstidspunkt ?: listOf(vedtaksperiode)).map { periode ->
                     mapOf(

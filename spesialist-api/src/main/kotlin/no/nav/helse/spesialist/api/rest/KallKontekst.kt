@@ -4,13 +4,13 @@ import com.github.navikt.tbd_libs.populasjonstilgang.api.Populasjonstilgangskont
 import com.github.navikt.tbd_libs.populasjonstilgang.api.TilgangskontrollResultat
 import io.ktor.server.routing.RoutingCall
 import no.nav.helse.db.SessionContext
-import no.nav.helse.spesialist.api.auth.AccessToken
 import no.nav.helse.spesialist.api.medMdcOgAttribute
 import no.nav.helse.spesialist.application.Outbox
 import no.nav.helse.spesialist.application.PersonPseudoId
 import no.nav.helse.spesialist.application.PersonPseudoIdProvider
 import no.nav.helse.spesialist.application.logg.MdcKey
 import no.nav.helse.spesialist.application.logg.loggWarn
+import no.nav.helse.spesialist.application.tilgangskontroll.AccessToken
 import no.nav.helse.spesialist.domain.Behandling
 import no.nav.helse.spesialist.domain.BehandlingUnikId
 import no.nav.helse.spesialist.domain.Identitetsnummer

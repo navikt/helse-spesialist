@@ -24,6 +24,7 @@ import no.nav.helse.spesialist.domain.saksbehandlerstans.SaksbehandlerStans
 import no.nav.helse.spesialist.domain.testfixtures.des
 import no.nav.helse.spesialist.domain.testfixtures.jan
 import no.nav.helse.spesialist.domain.testfixtures.lagBehandling
+import no.nav.helse.spesialist.domain.testfixtures.lagVarsel
 import no.nav.helse.spesialist.domain.testfixtures.testdata.lagPerson
 import no.nav.helse.spesialist.domain.testfixtures.testdata.lagSaksbehandler
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -111,11 +112,19 @@ internal class AutomatiseringTest : ApplicationTest() {
     }
 
     @Test
-    fun `periode med dager som mangler vurdering av oppholdskravet er ikke automatiserbar`() {
-        val resultat = forsøkAutomatisering(dagerUtenVurderingAvOppholdskrav = listOf(22 jan 2018))
+    fun `varsel RV_SØ_8 alene hindrer automatisering`() {
+        val gjeldendeBehandling = enBehandling()
+        sessionContext.varselRepository.lagre(
+            lagVarsel(
+                behandlingUnikId = gjeldendeBehandling.id,
+                spleisBehandlingId = gjeldendeBehandling.spleisBehandlingId,
+                kode = "RV_SØ_8",
+            ),
+        )
+        val resultat = forsøkAutomatisering(gjeldendeBehandling = gjeldendeBehandling)
         assertKanIkkeAutomatiseres(resultat)
         check(resultat is Automatiseringsresultat.KanIkkeAutomatiseres)
-        assertEquals(setOf("Dager med opphold utenfor EØS mangler vurdering av oppholdskravet"), resultat.problemer.toSet())
+        assertEquals(setOf("Har varsler"), resultat.problemer.toSet())
     }
 
     @Test
@@ -423,7 +432,6 @@ internal class AutomatiseringTest : ApplicationTest() {
         utbetaling: Utbetaling = enUtbetaling(),
         maksdato: LocalDate = 1 des 2018,
         tags: List<String> = emptyList(),
-        dagerUtenVurderingAvOppholdskrav: List<LocalDate> = emptyList(),
     ) = automatisering.utfør(
         fødselsnummer = person.id.value,
         vedtaksperiodeId = vedtaksperiode1.id,
@@ -434,7 +442,6 @@ internal class AutomatiseringTest : ApplicationTest() {
         yrkesaktivitetstype = yrkesaktivitetstype,
         maksdato = maksdato,
         tags = tags,
-        dagerUtenVurderingAvOppholdskrav = dagerUtenVurderingAvOppholdskrav,
     )
 
     private fun enUtbetaling(

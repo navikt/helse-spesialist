@@ -7,24 +7,22 @@ import no.nav.helse.modell.melding.Godkjenningsbehovløsning
 import no.nav.helse.modell.melding.OppgaveOppdatert
 import no.nav.helse.modell.melding.VarselEndret
 import no.nav.helse.modell.melding.VedtaksperiodeGodkjentManuelt
-import no.nav.helse.modell.utbetaling.Utbetalingtype
-import no.nav.helse.modell.vedtaksperiode.Godkjenningsbehov
-import no.nav.helse.modell.vedtaksperiode.Inntektskilde
-import no.nav.helse.modell.vedtaksperiode.Periodetype
 import no.nav.helse.spesialist.api.IntegrationTestFixture
 import no.nav.helse.spesialist.application.InMemoryMeldingPubliserer
+import no.nav.helse.spesialist.application.testfixtures.lagGodkjenningsbehov
 import no.nav.helse.spesialist.application.testing.assertJsonEquals
 import no.nav.helse.spesialist.application.testing.assertMindreEnnNSekunderSiden
 import no.nav.helse.spesialist.application.testing.assertNotEqualsByMicrosecond
 import no.nav.helse.spesialist.domain.Behandling
+import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.Saksbehandler
 import no.nav.helse.spesialist.domain.Totrinnsvurdering
 import no.nav.helse.spesialist.domain.Varsel
 import no.nav.helse.spesialist.domain.Varseldefinisjon
 import no.nav.helse.spesialist.domain.Varselvurdering
 import no.nav.helse.spesialist.domain.Vedtak
-import no.nav.helse.spesialist.domain.Vedtaksperiode
 import no.nav.helse.spesialist.domain.testfixtures.lagBehandling
+import no.nav.helse.spesialist.domain.testfixtures.lagGrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.testfixtures.lagOppgave
 import no.nav.helse.spesialist.domain.testfixtures.lagSpleisBehandlingId
 import no.nav.helse.spesialist.domain.testfixtures.lagVarsel
@@ -36,13 +34,12 @@ import no.nav.helse.spesialist.domain.tilgangskontroll.Brukerrolle
 import no.nav.helse.spesialist.domain.tilgangskontroll.Tilgang
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
-import java.math.BigDecimal
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 
 class PostVedtakIntegrationTest {
     private val integrationTestFixture = IntegrationTestFixture()
@@ -557,7 +554,10 @@ class PostVedtakIntegrationTest {
                 vedtaksperiodeId = vedtaksperiode.id,
             )
         val saksbehandler = lagSaksbehandler()
-        val godkjenningsbehov = lagGodkjenningsbehov(behandling, vedtaksperiode, dagerUtenVurderingAvOppholdskrav = listOf(behandling.fom))
+        val grunnlagId = GrunnlagForLøpendeVilkår.Id(UUID.randomUUID())
+        integrationTestFixture.grunnlagForLøpendeVilkårHenter.grunnlag[grunnlagId] =
+            lagGrunnlagForLøpendeVilkår(grunnlagId, listOf(behandling.fom))
+        val godkjenningsbehov = lagGodkjenningsbehov(behandling, vedtaksperiode, grunnlagForLøpendeVilkårId = grunnlagId)
 
         sessionContext.saksbehandlerRepository.lagre(saksbehandler)
         sessionContext.vedtaksperiodeRepository.lagre(vedtaksperiode)
@@ -588,6 +588,62 @@ class PostVedtakIntegrationTest {
             """.trimIndent(),
             response.bodyAsJsonNode!!,
         )
+        assertNull(sessionContext.vedtakRepository.finnOrNull(behandling.spleisBehandlingId!!))
+        assertEquals(emptyList(), integrationTestFixture.meldingPubliserer.publiserteUtgåendeHendelser)
+    }
+
+    @Test
+    fun `tomt grunnlag tillater vedtak`() {
+        val (behandling, grunnlagId) = lagBehandlingMedGrunnlag()
+        integrationTestFixture.grunnlagForLøpendeVilkårHenter.grunnlag[grunnlagId] =
+            lagGrunnlagForLøpendeVilkår(grunnlagId)
+
+        val response = integrationTestFixture.post("/api/behandlinger/${behandling.spleisBehandlingId!!.value}/vedtak", "{}")
+
+        assertEquals(HttpStatusCode.NoContent.value, response.status)
+        assertIs<Vedtak.ManueltUtenTotrinnskontroll>(sessionContext.vedtakRepository.finnOrNull(behandling.spleisBehandlingId!!))
+    }
+
+    @Test
+    fun `oppslagsfeil tillater ikke vedtak eller publisering`() {
+        val (behandling, _) = lagBehandlingMedGrunnlag()
+
+        val response = integrationTestFixture.post("/api/behandlinger/${behandling.spleisBehandlingId!!.value}/vedtak", "{}")
+
+        assertEquals(HttpStatusCode.InternalServerError.value, response.status)
+        assertNull(sessionContext.vedtakRepository.finnOrNull(behandling.spleisBehandlingId!!))
+        assertEquals(emptyList(), integrationTestFixture.meldingPubliserer.publiserteUtgåendeHendelser)
+    }
+
+    @Test
+    fun `vedtak bruker grunnlaget fra oppgavens siste godkjenningsbehov`() {
+        val (behandling, gammeltGrunnlagId) = lagBehandlingMedGrunnlag()
+        integrationTestFixture.grunnlagForLøpendeVilkårHenter.grunnlag[gammeltGrunnlagId] =
+            lagGrunnlagForLøpendeVilkår(gammeltGrunnlagId)
+        val nyttGrunnlagId = GrunnlagForLøpendeVilkår.Id(UUID.randomUUID())
+        integrationTestFixture.grunnlagForLøpendeVilkårHenter.grunnlag[nyttGrunnlagId] =
+            lagGrunnlagForLøpendeVilkår(nyttGrunnlagId, listOf(behandling.fom))
+        val vedtaksperiode = sessionContext.vedtaksperiodeRepository.finnOrNull(behandling.vedtaksperiodeId)!!
+        val nyttBehov = lagGodkjenningsbehov(behandling, vedtaksperiode, nyttGrunnlagId).also(sessionContext.meldingDao::lagre)
+        val oppgave = sessionContext.oppgaveRepository.finnOrNull(behandling.spleisBehandlingId!!)!!
+        oppgave.nyttGodkjenningsbehov(nyttBehov.id)
+        sessionContext.oppgaveRepository.lagre(oppgave)
+
+        val response = integrationTestFixture.post("/api/behandlinger/${behandling.spleisBehandlingId!!.value}/vedtak", "{}")
+
+        assertEquals(HttpStatusCode.BadRequest.value, response.status)
+        assertEquals("DAGER_MANGLER_VURDERING_AV_OPPHOLDSKRAV", response.bodyAsJsonNode!!["code"].asString())
+        assertNull(sessionContext.vedtakRepository.finnOrNull(behandling.spleisBehandlingId!!))
+    }
+
+    private fun lagBehandlingMedGrunnlag(): Pair<Behandling, GrunnlagForLøpendeVilkår.Id> {
+        val person = lagPerson().also(sessionContext.personRepository::lagre)
+        val vedtaksperiode = lagVedtaksperiode(identitetsnummer = person.id).also(sessionContext.vedtaksperiodeRepository::lagre)
+        val behandling = lagBehandling(vedtaksperiodeId = vedtaksperiode.id).also(sessionContext.behandlingRepository::lagre)
+        val grunnlagId = GrunnlagForLøpendeVilkår.Id(UUID.randomUUID())
+        val behov = lagGodkjenningsbehov(behandling, vedtaksperiode, grunnlagId).also(sessionContext.meldingDao::lagre)
+        sessionContext.oppgaveRepository.lagre(lagOppgave(behandling.spleisBehandlingId!!, behov.id))
+        return behandling to grunnlagId
     }
 
     @Test
@@ -859,53 +915,5 @@ class PostVedtakIntegrationTest {
             status = Varsel.Status.VURDERT,
             vurdering = Varselvurdering(saksbehandler.id, LocalDateTime.now(), varseldefinisjon.id),
             kode = varseldefinisjon.kode,
-        )
-
-    private fun lagGodkjenningsbehov(
-        behandling: Behandling,
-        vedtaksperiode: Vedtaksperiode,
-        dagerUtenVurderingAvOppholdskrav: List<LocalDate> = emptyList(),
-    ): Godkjenningsbehov =
-        Godkjenningsbehov(
-            id = UUID.randomUUID(),
-            opprettet = LocalDateTime.now(),
-            fødselsnummer = vedtaksperiode.identitetsnummer.value,
-            organisasjonsnummer = vedtaksperiode.organisasjonsnummer,
-            yrkesaktivitetstype = behandling.yrkesaktivitetstype,
-            vedtaksperiodeId = vedtaksperiode.id.value,
-            spleisBehandlinger = emptyList(),
-            utbetalingId = behandling.utbetalingId?.value!!,
-            spleisBehandlingId = behandling.spleisBehandlingId!!.value,
-            vilkårsgrunnlagId = UUID.randomUUID(),
-            forsikringsvurderingId = null,
-            opptjeningsvurderingId = null,
-            tags = behandling.tags.toList(),
-            dagerUtenVurderingAvOppholdskrav = dagerUtenVurderingAvOppholdskrav,
-            periodeFom = behandling.fom,
-            periodeTom = behandling.tom,
-            periodetype = Periodetype.FØRSTEGANGSBEHANDLING,
-            førstegangsbehandling = true,
-            utbetalingtype = Utbetalingtype.UTBETALING,
-            kanAvvises = true,
-            inntektskilde = Inntektskilde.EN_ARBEIDSGIVER,
-            orgnummereMedRelevanteArbeidsforhold = emptyList(),
-            skjæringstidspunkt = behandling.skjæringstidspunkt,
-            sykepengegrunnlagsfakta =
-                Godkjenningsbehov.Sykepengegrunnlagsfakta.Spleis.Arbeidstaker.EtterHovedregel(
-                    seksG = 6 * 118620.0,
-                    arbeidsgivere =
-                        listOf(
-                            Godkjenningsbehov.Sykepengegrunnlagsfakta.Spleis.Arbeidsgiver.EtterHovedregel(
-                                organisasjonsnummer = vedtaksperiode.organisasjonsnummer,
-                                inntektskilde = Godkjenningsbehov.Sykepengegrunnlagsfakta.Spleis.Arbeidsgiver.Inntektskilde.Arbeidsgiver,
-                                omregnetÅrsinntekt = 700_000.0,
-                            ),
-                        ),
-                    sykepengegrunnlag = BigDecimal("700000.0"),
-                ),
-            foreløpigBeregnetSluttPåSykepenger = behandling.fom.plusYears(1),
-            relevanteSøknader = listOf(UUID.randomUUID()),
-            utbetalingsdager = listOf(mapOf("utbetaling" to "medFriStruktur")),
-            json = "{}",
         )
 }

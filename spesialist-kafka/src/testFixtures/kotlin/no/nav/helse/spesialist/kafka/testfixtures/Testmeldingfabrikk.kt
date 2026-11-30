@@ -7,6 +7,7 @@ import no.nav.helse.modell.utbetaling.Utbetalingtype
 import no.nav.helse.modell.vedtaksperiode.Inntektskilde
 import no.nav.helse.modell.vedtaksperiode.Periodetype
 import no.nav.helse.modell.vedtaksperiode.Yrkesaktivitetstype
+import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.Periode
 import no.nav.helse.spesialist.domain.SpleisBehandlingId
 import no.nav.helse.spesialist.domain.Vedtaksperiode
@@ -297,7 +298,7 @@ object Testmeldingfabrikk {
         vilkårsgrunnlagId: UUID = UUID.randomUUID(),
         spleisBehandlingId: UUID = UUID.randomUUID(),
         tags: List<String> = emptyList(),
-        dagerUtenVurderingAvOppholdskrav: List<LocalDate> = emptyList(),
+        grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkår.Id? = null,
         perioderMedSammeSkjæringstidspunkt: List<Map<String, Any>> =
             listOf(
                 mapOf(
@@ -349,7 +350,7 @@ object Testmeldingfabrikk {
                     "opptjeningsvurderingId" to opptjeningsvurderingId,
                     "behandlingId" to spleisBehandlingId,
                     "tags" to tags,
-                    "dagerUtenVurderingAvOppholdskrav" to dagerUtenVurderingAvOppholdskrav.map { it.toString() },
+                    "grunnlagForLøpendeVilkårId" to grunnlagForLøpendeVilkårId?.value?.toString(),
                     "perioderMedSammeSkjæringstidspunkt" to perioderMedSammeSkjæringstidspunkt,
                     "sykepengegrunnlagsfakta" to sykepengegrunnlagsfakta,
                     "foreløpigBeregnetSluttPåSykepenger" to foreløpigBeregnetSluttPåSykepenger.toString(),

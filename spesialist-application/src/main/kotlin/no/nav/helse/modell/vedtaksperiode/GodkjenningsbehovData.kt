@@ -5,6 +5,7 @@ import no.nav.helse.modell.melding.VedtaksperiodeAvvistAutomatisk
 import no.nav.helse.modell.melding.VedtaksperiodeGodkjentAutomatisk
 import no.nav.helse.modell.person.vedtaksperiode.SpleisBehandling
 import no.nav.helse.modell.utbetaling.Utbetalingtype
+import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.NAVIdent
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -22,7 +23,7 @@ data class GodkjenningsbehovData(
     val vilkårsgrunnlagId: UUID,
     val forsikringsvurderingId: UUID?,
     val tags: List<String>,
-    val dagerUtenVurderingAvOppholdskrav: List<LocalDate>,
+    val grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkår.Id?,
     val periodeFom: LocalDate,
     val periodeTom: LocalDate,
     val periodetype: Periodetype,

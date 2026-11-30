@@ -33,6 +33,7 @@ import no.nav.helse.spesialist.api.rest.restRoutes
 import no.nav.helse.spesialist.application.AlleIdenterHenter
 import no.nav.helse.spesialist.application.BehandlendeEnhetHenter
 import no.nav.helse.spesialist.application.ForsikringsvurderingHenter
+import no.nav.helse.spesialist.application.GrunnlagForLøpendeVilkårHenter
 import no.nav.helse.spesialist.application.InfotrygdperiodeHenter
 import no.nav.helse.spesialist.application.KrrRegistrertStatusHenter
 import no.nav.helse.spesialist.application.OpptegnelseListener
@@ -50,6 +51,7 @@ fun configureKtorApplication(
     meldingPubliserer: MeldingPubliserer,
     dokumentMediator: DokumentMediator,
     forsikringsvurderingHenter: ForsikringsvurderingHenter,
+    grunnlagForLøpendeVilkårHenter: GrunnlagForLøpendeVilkårHenter,
     alleIdenterHenter: AlleIdenterHenter,
     personinfoHenter: PersoninfoHenter,
     environmentToggles: EnvironmentToggles,
@@ -105,6 +107,7 @@ fun configureKtorApplication(
                 krrRegistrertStatusHenter = krrRegistrertStatusHenter,
                 behandlendeEnhetHenter = behandlendeEnhetHenter,
                 forsikringsvurderingHenter = forsikringsvurderingHenter,
+                grunnlagForLøpendeVilkårHenter = grunnlagForLøpendeVilkårHenter,
                 alleIdenterHenter = alleIdenterHenter,
                 personinfoHenter = personinfoHenter,
                 infotrygdperiodeHenter = infotrygdperiodeHenter,

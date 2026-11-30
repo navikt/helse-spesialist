@@ -14,10 +14,14 @@ import no.nav.helse.spesialist.api.rest.KallKontekst
 import no.nav.helse.spesialist.api.rest.PostBehandler
 import no.nav.helse.spesialist.api.rest.RestResponse
 import no.nav.helse.spesialist.api.rest.Tags
+import no.nav.helse.spesialist.api.rest.harDagerTilVurdering
 import no.nav.helse.spesialist.api.rest.resources.OppgaverBase
+import no.nav.helse.spesialist.application.GrunnlagForLøpendeVilkårHenter
 import no.nav.helse.spesialist.domain.oppgave.OppgaveId
 
-class PostSendTilGodkjenningBehandler : PostBehandler<OppgaverBase.OppgaveId.Totrinnsvurdering.SendTilGodkjenning, ApiSendTilGodkjenningRequest, Unit, ApiPostSendTilGodkjenningErrorCode> {
+class PostSendTilGodkjenningBehandler(
+    private val grunnlagForLøpendeVilkårHenter: GrunnlagForLøpendeVilkårHenter,
+) : PostBehandler<OppgaverBase.OppgaveId.Totrinnsvurdering.SendTilGodkjenning, ApiSendTilGodkjenningRequest, Unit, ApiPostSendTilGodkjenningErrorCode> {
     override val tag = Tags.OPPGAVER
 
     override fun behandle(
@@ -43,6 +47,9 @@ class PostSendTilGodkjenningBehandler : PostBehandler<OppgaverBase.OppgaveId.Tot
             val totrinnsvurdering =
                 kallKontekst.transaksjon.totrinnsvurderingRepository.finnAktivForPersonOrNull(person.id.value)
                     ?: return@medOppgave RestResponse.Error(ApiPostSendTilGodkjenningErrorCode.TOTRINNSVURDERING_IKKE_FUNNET)
+            if (kallKontekst.harDagerTilVurdering(oppgave, person.id, grunnlagForLøpendeVilkårHenter)) {
+                return@medOppgave RestResponse.Error(ApiPostSendTilGodkjenningErrorCode.DAGER_MANGLER_VURDERING_AV_OPPHOLDSKRAV)
+            }
             try {
                 totrinnsvurdering.fjernUtdatertBeslutter()
                 håndterVedtakBegrunnelse(
@@ -128,4 +135,5 @@ enum class ApiPostSendTilGodkjenningErrorCode(
     OPPGAVE_ALLEREDE_SENDT_TIL_BESLUTTER("Oppgaven er allerede sendt til beslutter", HttpStatusCode.Conflict),
     KREVER_TOTRINNSVURDERING_AV_ANNEN("Oppgaven krever totrinnsvurdering av annen saksbehandler", HttpStatusCode.Conflict),
     UVENTET_MODELLFEIL("Kunne ikke sende oppgaven til godkjenning", HttpStatusCode.BadRequest),
+    DAGER_MANGLER_VURDERING_AV_OPPHOLDSKRAV("Dager med opphold utenfor EØS mangler vurdering av oppholdskravet", HttpStatusCode.BadRequest),
 }

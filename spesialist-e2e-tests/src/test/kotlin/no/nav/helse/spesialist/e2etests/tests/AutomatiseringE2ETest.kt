@@ -6,7 +6,6 @@ import no.nav.helse.modell.vedtaksperiode.Yrkesaktivitetstype
 import no.nav.helse.spesialist.domain.testfixtures.des
 import no.nav.helse.spesialist.e2etests.AbstractE2EIntegrationTest
 import org.junit.jupiter.api.Test
-import java.time.LocalDate
 
 class AutomatiseringE2ETest : AbstractE2EIntegrationTest() {
     @Test
@@ -36,9 +35,11 @@ class AutomatiseringE2ETest : AbstractE2EIntegrationTest() {
     }
 
     @Test
-    fun `fatter ikke automatisk vedtak når dager mangler vurdering av oppholdskravet`() {
+    fun `fatter ikke automatisk vedtak når RV_SØ_8 er aktivt`() {
         // When:
-        søknadOgGodkjenningbehovKommerInn(dagerUtenVurderingAvOppholdskrav = listOf(LocalDate.of(2018, 1, 22)))
+        søknadOgGodkjenningbehovKommerInn {
+            aktivitetsloggNyAktivitet(listOf("RV_SØ_8"))
+        }
 
         // Then:
         medPersonISpeil {

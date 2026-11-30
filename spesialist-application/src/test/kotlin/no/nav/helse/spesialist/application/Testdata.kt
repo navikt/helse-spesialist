@@ -3,6 +3,7 @@ package no.nav.helse.spesialist.application
 import no.nav.helse.modell.utbetaling.Utbetalingtype
 import no.nav.helse.modell.vedtaksperiode.*
 import no.nav.helse.modell.vedtaksperiode.Godkjenningsbehov.Sykepengegrunnlagsfakta.Spleis.Arbeidsgiver.Inntektskilde.Arbeidsgiver
+import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.testfixtures.des
 import no.nav.helse.spesialist.domain.testfixtures.jan
 import no.nav.helse.spesialist.domain.testfixtures.lagOrganisasjonsnummer
@@ -29,7 +30,7 @@ object Testdata {
         inntektsopplysningkilde: Godkjenningsbehov.Sykepengegrunnlagsfakta.Spleis.Arbeidsgiver.Inntektskilde = Arbeidsgiver,
         json: String = "{}",
         skjæringstidspunkt: LocalDate = 1 jan 2018,
-        dagerUtenVurderingAvOppholdskrav: List<LocalDate> = emptyList(),
+        grunnlagForLøpendeVilkårId: GrunnlagForLøpendeVilkår.Id? = null,
     ): GodkjenningsbehovData =
         GodkjenningsbehovData(
             id = id,
@@ -43,7 +44,7 @@ object Testdata {
             vilkårsgrunnlagId = UUID.randomUUID(),
             forsikringsvurderingId = forsikringsvurderingId,
             tags = tags,
-            dagerUtenVurderingAvOppholdskrav = dagerUtenVurderingAvOppholdskrav,
+            grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId,
             periodeFom = 1 jan 2018,
             periodeTom = 31 jan 2018,
             periodetype = periodetype,
