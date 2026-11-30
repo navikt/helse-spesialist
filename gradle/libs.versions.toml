@@ -4,7 +4,7 @@ flyway = "13.13.0"
 kotlinx-coroutines = "1.11.0"
 rapidsAndRivers = "2026111908531795074794"
 tbdLibs = "20261125.1015"
-sykepengerGradlePlugins = "20261029.1945"
+sykepengerGradlePlugins = "20261129.0010"
 testcontainers = "2.0.5"
 smiley4KtorOpenapiTools = "5.7.0"
 smiley4SchemaKenerator = "2.7.2"
@@ -55,7 +55,7 @@ mockk = "io.mockk:mockk:1.14.12"
 mockOauth2Server = "no.nav.security:mock-oauth2-server:7.0.1"
 opentelemetry-instrumentation-annotations = 'io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations:2.34.0'
 nimbus-joseJwt = "com.nimbusds:nimbus-jose-jwt:10.10"
-postgresJdbcDriver = "org.postgresql:postgresql:42.7.14"
+postgresJdbcDriver = "org.postgresql:postgresql:42.7.15"
 postgresSocketFactory = "com.google.cloud.sql:postgres-socket-factory:1.31.0"
 
 rapidsAndRivers = { module = "com.github.navikt:rapids-and-rivers", version.ref = "rapidsAndRivers" }
