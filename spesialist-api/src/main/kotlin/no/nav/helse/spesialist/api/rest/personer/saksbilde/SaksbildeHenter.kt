@@ -11,6 +11,7 @@ import no.nav.helse.spesialist.api.objectMapper
 import no.nav.helse.spesialist.api.overstyring.*
 import no.nav.helse.spesialist.api.periodehistorikk.PeriodehistorikkDto
 import no.nav.helse.spesialist.api.periodehistorikk.PeriodehistorikkType
+import no.nav.helse.spesialist.api.rest.ApiDatoPeriode
 import no.nav.helse.spesialist.api.rest.saksbilde.*
 import no.nav.helse.spesialist.application.*
 import no.nav.helse.spesialist.application.logg.loggError
@@ -156,6 +157,8 @@ class SaksbildeHenter(
                                                                 erForkastet = periode.erForkastet,
                                                                 fom = periode.fom,
                                                                 tom = periode.tom,
+                                                                arbeidsgiverperiode = periode.arbeidsgiverperiode?.tilApiDatoPerioder(),
+                                                                ventetid = periode.ventetid?.tilApiDatoPerioder(),
                                                                 id =
                                                                     genererPeriodeid(
                                                                         vedtaksperiodeId = periode.vedtaksperiodeId,
@@ -325,6 +328,8 @@ class SaksbildeHenter(
                                                             erForkastet = periode.erForkastet,
                                                             fom = periode.fom,
                                                             tom = periode.tom,
+                                                            arbeidsgiverperiode = periode.arbeidsgiverperiode?.tilApiDatoPerioder(),
+                                                            ventetid = periode.ventetid?.tilApiDatoPerioder(),
                                                             id =
                                                                 genererPeriodeid(
                                                                     vedtaksperiodeId = periode.vedtaksperiodeId,
@@ -612,6 +617,8 @@ class SaksbildeHenter(
             erForkastet = erForkastet,
             fom = fom,
             tom = tom,
+            arbeidsgiverperiode = arbeidsgiverperiode?.tilApiDatoPerioder(),
+            ventetid = ventetid?.tilApiDatoPerioder(),
             id = genererPeriodeid(vedtaksperiodeId = vedtaksperiodeId, behandlingIndex = behandlingIndex),
             inntektstype = inntektstype.tilApiInntektstype(),
             opprettet = opprettet,
@@ -648,6 +655,8 @@ class SaksbildeHenter(
             ?.navn
             ?.navn
 }
+
+private fun List<Periode>.tilApiDatoPerioder() = map { ApiDatoPeriode(fom = it.fom, tom = it.tom) }
 
 private fun SnapshotGhostPeriode.tilGhostPeriode(organisasjonsnummer: String): ApiGhostPeriode =
     ApiGhostPeriode(

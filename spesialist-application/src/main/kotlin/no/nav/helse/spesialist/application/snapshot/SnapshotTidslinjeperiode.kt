@@ -1,5 +1,6 @@
 package no.nav.helse.spesialist.application.snapshot
 
+import no.nav.helse.spesialist.domain.Periode
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -33,6 +34,8 @@ data class SnapshotUberegnetPeriode(
     override val tidslinje: List<SnapshotDag>,
     override val hendelser: List<SnapshotHendelse>,
     override val vedtaksperiodeId: UUID,
+    val arbeidsgiverperiode: List<Periode>? = null,
+    val ventetid: List<Periode>? = null,
 ) : SnapshotTidslinjeperiode
 
 data class SnapshotBeregnetPeriode(
@@ -58,6 +61,8 @@ data class SnapshotBeregnetPeriode(
     val annulleringskandidater: List<SnapshotAnnulleringskandidat>,
     val grunnbeløpsjustertGjennomsnitt: BigDecimal?,
     val graderteAndreYtelserVersjon: UUID?,
+    val arbeidsgiverperiode: List<Periode>? = null,
+    val ventetid: List<Periode>? = null,
     val grunnlagForLøpendeVilkårId: UUID?,
 ) : SnapshotTidslinjeperiode
 

@@ -53,12 +53,14 @@ import no.nav.helse.spesialist.application.snapshot.SnapshotUtbetalingtype
 import no.nav.helse.spesialist.application.snapshot.SnapshotUtfallAvLøpendeVilkår
 import no.nav.helse.spesialist.application.snapshot.SnapshotVurdering
 import no.nav.helse.spesialist.application.snapshot.SnapshotVurderingAvLøpendeVilkår
+import no.nav.helse.spesialist.domain.Periode
 import no.nav.helse.spleis.rest.hentperson.Arbeidsgiver
 import no.nav.helse.spleis.rest.hentperson.Arbeidsgiverinntekt
 import no.nav.helse.spleis.rest.hentperson.Arbeidsgiverrefusjon
 import no.nav.helse.spleis.rest.hentperson.Begrunnelse
 import no.nav.helse.spleis.rest.hentperson.BeregnetPeriode
 import no.nav.helse.spleis.rest.hentperson.Dag
+import no.nav.helse.spleis.rest.hentperson.Datoperiode
 import no.nav.helse.spleis.rest.hentperson.Generasjon
 import no.nav.helse.spleis.rest.hentperson.GhostPeriode
 import no.nav.helse.spleis.rest.hentperson.Hendelse
@@ -159,6 +161,8 @@ internal fun UberegnetPeriode.tilSnapshotUberegnetPeriode() =
         tidslinje = tidslinje.map { it.tilSnapshotDag() },
         hendelser = hendelser.map { it.tilSnapshotHendelse() },
         vedtaksperiodeId = vedtaksperiodeId,
+        arbeidsgiverperiode = arbeidsgiverperiode?.tilPerioder(),
+        ventetid = ventetid?.tilPerioder(),
     )
 
 internal fun BeregnetPeriode.tilSnapshotBeregnetPeriode() =
@@ -185,6 +189,8 @@ internal fun BeregnetPeriode.tilSnapshotBeregnetPeriode() =
         annulleringskandidater = annulleringskandidater.map { it.tilSnapshotAnnulleringskandidat() },
         grunnbeløpsjustertGjennomsnitt = grunnbeløpsjustertGjennomsnitt,
         graderteAndreYtelserVersjon = graderteAndreYtelserVersjon,
+        arbeidsgiverperiode = arbeidsgiverperiode?.tilPerioder(),
+        ventetid = ventetid?.tilPerioder(),
         grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId,
     )
 
@@ -199,6 +205,8 @@ internal fun Dag.tilSnapshotDag() =
         utbetalingsinfo = utbetalingsinfo?.tilSnapshotUtbetalingsinfo(),
         vurderingerAvLøpendeVilkår = vurderingerAvLøpendeVilkår.map { it.tilSnapshotVurdering() },
     )
+
+private fun List<Datoperiode>.tilPerioder() = map { Periode(it.fom, it.tom) }
 
 private fun VurderingAvLøpendeVilkår.tilSnapshotVurdering() =
     SnapshotVurderingAvLøpendeVilkår(

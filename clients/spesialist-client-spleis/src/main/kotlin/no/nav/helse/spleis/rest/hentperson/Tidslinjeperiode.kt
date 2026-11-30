@@ -143,6 +143,11 @@ internal data class Utbetalingslinje(
     val grad: Int,
 )
 
+internal data class Datoperiode(
+    val fom: LocalDate,
+    val tom: LocalDate,
+)
+
 internal data class Oppdrag(
     val fagsystemId: String,
     val tidsstempel: LocalDateTime,
@@ -225,6 +230,8 @@ internal data class UberegnetPeriode(
     override val skjaeringstidspunkt: LocalDate,
     override val hendelser: List<Hendelse>,
     override val pensjonsgivendeInntekter: List<PensjonsgivendeInntekt>,
+    val arbeidsgiverperiode: List<Datoperiode>? = null,
+    val ventetid: List<Datoperiode>? = null,
     override val inntektstype: Inntektstype = Inntektstype.EnArbeidsgiver,
 ) : Tidslinjeperiode
 
@@ -252,6 +259,8 @@ internal data class BeregnetPeriode(
     val vilkarsgrunnlagId: UUID?,
     val annulleringskandidater: List<Annulleringskandidat>,
     val graderteAndreYtelserVersjon: UUID?,
+    val arbeidsgiverperiode: List<Datoperiode>? = null,
+    val ventetid: List<Datoperiode>? = null,
     val grunnlagForLøpendeVilkårId: UUID?,
     override val inntektstype: Inntektstype = Inntektstype.EnArbeidsgiver,
 ) : Tidslinjeperiode

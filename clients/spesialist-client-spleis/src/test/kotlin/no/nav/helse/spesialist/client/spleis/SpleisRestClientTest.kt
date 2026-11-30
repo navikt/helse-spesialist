@@ -6,10 +6,13 @@ import com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension
 import no.nav.helse.spesialist.application.snapshot.*
 import no.nav.helse.spesialist.application.testfixtures.InMemoryAccessTokenProvider
+import no.nav.helse.spesialist.domain.Periode
+import no.nav.helse.spesialist.domain.testfixtures.testdata.lagIdentitetsnummer
 import org.intellij.lang.annotations.Language
 import org.junit.jupiter.api.extension.RegisterExtension
 import java.math.BigDecimal
 import java.net.URI
+import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -81,6 +84,86 @@ class SpleisRestClientTest {
         val infotrygdgrunnlag = assertIs<SnapshotInfotrygdVilkarsgrunnlag>(vilkarsgrunnlag[1])
         assertEquals(UUID.fromString("00000000-0000-0000-0000-000000000006"), spleisgrunnlag.medlemskapsvurderingId)
         assertEquals(UUID.fromString("00000000-0000-0000-0000-000000000007"), infotrygdgrunnlag.medlemskapsvurderingId)
+    }
+
+    @Test
+    fun `mapper arbeidsgiverperiode fra uberegnet periode`() {
+        setupStub(
+            okJson(
+                REALISTISK_PERSON_RESPONS.replaceFirst(
+                    "\"periodetype\": \"Forstegangsbehandling\",",
+                    "\"periodetype\": \"Forstegangsbehandling\", \"arbeidsgiverperiode\": [{\"fom\":\"2018-01-01\",\"tom\":\"2018-01-16\"}], \"ventetid\": null,",
+                ),
+            ),
+        )
+
+        val person = lagKlient().hentPerson(lagIdentitetsnummer().value)
+
+        assertNotNull(person)
+        val periode =
+            assertIs<SnapshotUberegnetPeriode>(
+                person
+                    .tilSnapshotPerson()
+                    .arbeidsgivere
+                    .single()
+                    .behandlinger
+                    .single()
+                    .perioder
+                    .first(),
+            )
+        assertEquals(listOf(Periode(LocalDate.parse("2018-01-01"), LocalDate.parse("2018-01-16"))), periode.arbeidsgiverperiode)
+        assertEquals(null, periode.ventetid)
+    }
+
+    @Test
+    fun `mapper ventetid fra beregnet periode`() {
+        setupStub(
+            okJson(
+                REALISTISK_PERSON_RESPONS.replaceFirst(
+                    "\"periodetype\": \"Forlengelse\",",
+                    "\"periodetype\": \"Forlengelse\", \"arbeidsgiverperiode\": null, \"ventetid\": [{\"fom\":\"2023-02-01\",\"tom\":\"2023-02-16\"}],",
+                ),
+            ),
+        )
+
+        val person = lagKlient().hentPerson(lagIdentitetsnummer().value)
+
+        assertNotNull(person)
+        val periode =
+            assertIs<SnapshotBeregnetPeriode>(
+                person
+                    .tilSnapshotPerson()
+                    .arbeidsgivere
+                    .single()
+                    .behandlinger
+                    .single()
+                    .perioder[1],
+            )
+        assertEquals(listOf(Periode(LocalDate.parse("2023-02-01"), LocalDate.parse("2023-02-16"))), periode.ventetid)
+        assertEquals(null, periode.arbeidsgiverperiode)
+    }
+
+    @Test
+    fun `gammel Spleis uten periodefeltene gir null`() {
+        setupStub(okJson(REALISTISK_PERSON_RESPONS))
+
+        val person = lagKlient().hentPerson(lagIdentitetsnummer().value)
+
+        assertNotNull(person)
+        val perioder =
+            person
+                .tilSnapshotPerson()
+                .arbeidsgivere
+                .single()
+                .behandlinger
+                .single()
+                .perioder
+        val uberegnetPeriode = assertIs<SnapshotUberegnetPeriode>(perioder[0])
+        val beregnetPeriode = assertIs<SnapshotBeregnetPeriode>(perioder[1])
+        assertEquals(null, uberegnetPeriode.arbeidsgiverperiode)
+        assertEquals(null, uberegnetPeriode.ventetid)
+        assertEquals(null, beregnetPeriode.arbeidsgiverperiode)
+        assertEquals(null, beregnetPeriode.ventetid)
     }
 
     @Test

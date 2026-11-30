@@ -92,6 +92,11 @@ class HentPersonE2ETest : AbstractE2EIntegrationTest() {
                 "erForkastet" : false,
                 "fom" : "2024-12-01",
                 "tom" : "2024-12-31",
+                "arbeidsgiverperiode" : [ {
+                  "fom" : "2024-12-01",
+                  "tom" : "2024-12-16"
+                } ],
+                "ventetid" : null,
                 "inntektstype" : "ENARBEIDSGIVER",
                 "opprettet" : "2025-03-28T14:19:13.942271831",
                 "periodetype" : "FORSTEGANGSBEHANDLING",

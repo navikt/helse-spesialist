@@ -14,4 +14,5 @@ dependencies {
     testFixturesImplementation(libs.wiremock)
 
     testImplementation(testFixtures(project(":spesialist-application")))
+    testImplementation(testFixtures(project(":spesialist-domain")))
 }

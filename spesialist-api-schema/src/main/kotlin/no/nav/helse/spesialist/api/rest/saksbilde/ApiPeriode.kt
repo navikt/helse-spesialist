@@ -16,6 +16,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseContextualSerialization
 import kotlinx.serialization.json.JsonClassDiscriminator
+import no.nav.helse.spesialist.api.rest.ApiDatoPeriode
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -301,6 +302,8 @@ sealed interface ApiPeriode {
     val erForkastet: Boolean
     val fom: LocalDate
     val tom: LocalDate
+    val arbeidsgiverperiode: List<ApiDatoPeriode>?
+    val ventetid: List<ApiDatoPeriode>?
     val id: UUID
     val inntektstype: ApiInntektstype
     val opprettet: LocalDateTime
@@ -321,6 +324,8 @@ data class ApiUberegnetPeriode(
     override val erForkastet: Boolean,
     override val fom: LocalDate,
     override val tom: LocalDate,
+    override val arbeidsgiverperiode: List<ApiDatoPeriode>?,
+    override val ventetid: List<ApiDatoPeriode>?,
     override val id: UUID,
     override val inntektstype: ApiInntektstype,
     override val opprettet: LocalDateTime,
@@ -341,6 +346,8 @@ class ApiBeregnetPeriode(
     override val erForkastet: Boolean,
     override val fom: LocalDate,
     override val tom: LocalDate,
+    override val arbeidsgiverperiode: List<ApiDatoPeriode>?,
+    override val ventetid: List<ApiDatoPeriode>?,
     override val id: UUID,
     override val inntektstype: ApiInntektstype,
     override val opprettet: LocalDateTime,
