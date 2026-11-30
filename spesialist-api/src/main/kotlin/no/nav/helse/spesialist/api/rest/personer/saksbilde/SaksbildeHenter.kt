@@ -280,6 +280,7 @@ class SaksbildeHenter(
                                                                         )
                                                                     },
                                                                 graderteAndreYtelserVersjon = periode.graderteAndreYtelserVersjon,
+                                                                grunnlagForLøpendeVilkårId = periode.grunnlagForLøpendeVilkårId,
                                                             )
                                                         }
 
@@ -448,6 +449,7 @@ class SaksbildeHenter(
                                                                     )
                                                                 },
                                                             graderteAndreYtelserVersjon = periode.graderteAndreYtelserVersjon,
+                                                            grunnlagForLøpendeVilkårId = periode.grunnlagForLøpendeVilkårId,
                                                         )
                                                     }
 

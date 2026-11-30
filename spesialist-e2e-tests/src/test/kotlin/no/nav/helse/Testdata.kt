@@ -97,6 +97,7 @@ object Testdata {
                                                 annulleringskandidater = emptyList(),
                                                 grunnbeløpsjustertGjennomsnitt = null,
                                                 graderteAndreYtelserVersjon = null,
+                                                grunnlagForLøpendeVilkårId = null,
                                             ),
                                         ),
                                 ),

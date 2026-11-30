@@ -366,6 +366,7 @@ class ApiBeregnetPeriode(
     val pensjonsgivendeInntekter: List<ApiPensjonsgivendeInntekt>,
     val annulleringskandidater: List<ApiAnnulleringskandidat>,
     val graderteAndreYtelserVersjon: UUID?,
+    val grunnlagForLøpendeVilkårId: UUID?,
 ) : ApiPeriode
 
 @Serializable

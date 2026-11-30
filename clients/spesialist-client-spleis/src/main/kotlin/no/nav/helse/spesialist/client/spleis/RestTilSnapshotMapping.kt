@@ -185,6 +185,7 @@ internal fun BeregnetPeriode.tilSnapshotBeregnetPeriode() =
         annulleringskandidater = annulleringskandidater.map { it.tilSnapshotAnnulleringskandidat() },
         grunnbeløpsjustertGjennomsnitt = grunnbeløpsjustertGjennomsnitt,
         graderteAndreYtelserVersjon = graderteAndreYtelserVersjon,
+        grunnlagForLøpendeVilkårId = grunnlagForLøpendeVilkårId,
     )
 
 internal fun Dag.tilSnapshotDag() =

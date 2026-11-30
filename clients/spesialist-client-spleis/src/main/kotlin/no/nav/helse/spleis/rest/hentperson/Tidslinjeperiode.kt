@@ -252,6 +252,7 @@ internal data class BeregnetPeriode(
     val vilkarsgrunnlagId: UUID?,
     val annulleringskandidater: List<Annulleringskandidat>,
     val graderteAndreYtelserVersjon: UUID?,
+    val grunnlagForLøpendeVilkårId: UUID?,
     override val inntektstype: Inntektstype = Inntektstype.EnArbeidsgiver,
 ) : Tidslinjeperiode
 

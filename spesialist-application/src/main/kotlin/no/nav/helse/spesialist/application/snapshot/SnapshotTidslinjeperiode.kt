@@ -58,6 +58,7 @@ data class SnapshotBeregnetPeriode(
     val annulleringskandidater: List<SnapshotAnnulleringskandidat>,
     val grunnbeløpsjustertGjennomsnitt: BigDecimal?,
     val graderteAndreYtelserVersjon: UUID?,
+    val grunnlagForLøpendeVilkårId: UUID?,
 ) : SnapshotTidslinjeperiode
 
 data class SnapshotUkjentTidslinjeperiode(

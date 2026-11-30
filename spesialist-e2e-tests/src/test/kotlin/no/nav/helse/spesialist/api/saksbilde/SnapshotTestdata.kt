@@ -111,6 +111,7 @@ object SnapshotTestdata {
         annulleringskandidater = emptyList(),
         grunnbeløpsjustertGjennomsnitt = null,
         graderteAndreYtelserVersjon = null,
+        grunnlagForLøpendeVilkårId = null,
     )
 
     fun opprettUberegnetPeriode(
