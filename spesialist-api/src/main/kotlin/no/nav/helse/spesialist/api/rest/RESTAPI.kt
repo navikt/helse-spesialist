@@ -98,6 +98,7 @@ fun Routing.restRoutes(
             get(GetAktivOppgaveForPersonBehandler(), restAdapter)
             get(GetTotrinnsvurderingForPersonBehandler(), restAdapter)
             get(GetPaVentForPersonBehandler(), restAdapter)
+            get(GetAvviksvurderingForVilkarsgrunnlagBehandler(), restAdapter)
             get(GetArbeidsforholdForPersonBehandler(), restAdapter)
             get(GetInntekterFraAordningenForPersonBehandler(), restAdapter)
             get(GetOverstyringerForPersonBehandler(), restAdapter)

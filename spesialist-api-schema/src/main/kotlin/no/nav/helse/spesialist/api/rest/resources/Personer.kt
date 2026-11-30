@@ -9,12 +9,12 @@
 
 package no.nav.helse.spesialist.api.rest.resources
 
-import io.ktor.resources.Resource
+import io.ktor.resources.*
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.util.UUID
+import java.util.*
 
 @Resource("personer")
 class Personer {
@@ -85,6 +85,22 @@ class Personer {
                 @Resource("sykepengegrunnlag")
                 class Sykepengegrunnlag(
                     val parent: Skjæringstidspunkt,
+                )
+            }
+        }
+
+        @Resource("vilkarsgrunnlag")
+        class Vilkarsgrunnlag(
+            val parent: PersonPseudoId,
+        ) {
+            @Resource("{vilkarsgrunnlagId}")
+            class VilkarsgrunnlagId(
+                val parent: Vilkarsgrunnlag,
+                val vilkarsgrunnlagId: UUID,
+            ) {
+                @Resource("avviksvurdering")
+                class Avviksvurdering(
+                    val parent: VilkarsgrunnlagId,
                 )
             }
         }
