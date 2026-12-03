@@ -241,6 +241,7 @@ internal data class BeregnetPeriode(
     val periodevilkar: Periodevilkar,
     val vilkarsgrunnlagId: UUID?,
     val annulleringskandidater: List<Annulleringskandidat>,
+    val kanAnnulleres: Boolean,
     val graderteAndreYtelserVersjon: UUID?,
     val arbeidsgiverperiode: List<Datoperiode>? = null,
     val ventetid: List<Datoperiode>? = null,

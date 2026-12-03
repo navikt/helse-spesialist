@@ -639,6 +639,7 @@ class HentPersonE2ETest : AbstractE2EIntegrationTest() {
                   "inntektsar" : 2021
                 } ],
                 "annulleringskandidater" : [ ],
+                "kanAnnulleres" : true,
                 "graderteAndreYtelserVersjon" : null,
                 "grunnlagForLøpendeVilkårId" : null
               } ]

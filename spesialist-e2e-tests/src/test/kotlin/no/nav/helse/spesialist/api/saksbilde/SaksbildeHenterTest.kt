@@ -270,6 +270,32 @@ class SaksbildeHenterTest : AbstractSaksbildeTest() {
     }
 
     @Test
+    fun `periode som kan annulleres`() {
+        assertEquals(true, kanAnnulleresISaksbildet(kanAnnulleresFraSpleis = true))
+    }
+
+    @Test
+    fun `periode som ikke kan annulleres`() {
+        assertEquals(false, kanAnnulleresISaksbildet(kanAnnulleresFraSpleis = false))
+    }
+
+    private fun kanAnnulleresISaksbildet(kanAnnulleresFraSpleis: Boolean): Boolean {
+        val personRef = opprettPerson()
+        opprettArbeidsgiver()
+        opprettVedtaksperiode(personRef)
+        val (id, fom, tom) = PERIODE
+        val beregnetPeriode = opprettBeregnetPeriode(fom, tom, id).copy(kanAnnulleres = kanAnnulleresFraSpleis)
+        val snapshotBehandling = opprettSnapshotGenerasjon(listOf(beregnetPeriode))
+        val arbeidsgiver = opprettSnapshotArbeidsgiver(ORGANISASJONSNUMMER, listOf(snapshotBehandling))
+        mockSnapshot(arbeidsgivere = listOf(arbeidsgiver))
+
+        val body = hentSaksbilde()
+
+        val periode = body["arbeidsgivere"].first()["behandlinger"].first()["perioder"].first()
+        return periode["kanAnnulleres"].asBoolean()
+    }
+
+    @Test
     fun `periode med avslag`() {
         val avslagsbegrunnelse = "En individuell begrunnelse"
         val person =

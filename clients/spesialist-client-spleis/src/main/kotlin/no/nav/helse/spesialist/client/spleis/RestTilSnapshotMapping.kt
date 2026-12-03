@@ -181,6 +181,7 @@ internal fun BeregnetPeriode.tilSnapshotBeregnetPeriode() =
         vilkarsgrunnlagId = vilkarsgrunnlagId,
         pensjonsgivendeInntekter = pensjonsgivendeInntekter.map { it.tilSnapshotPensjonsgivendeInntekt() },
         annulleringskandidater = annulleringskandidater.map { it.tilSnapshotAnnulleringskandidat() },
+        kanAnnulleres = kanAnnulleres,
         grunnbeløpsjustertGjennomsnitt = grunnbeløpsjustertGjennomsnitt,
         graderteAndreYtelserVersjon = graderteAndreYtelserVersjon,
         arbeidsgiverperiode = arbeidsgiverperiode?.tilPerioder(),

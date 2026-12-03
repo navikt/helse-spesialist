@@ -282,6 +282,7 @@ class SaksbildeHenter(
                                                                             vedtaksperiodeId = it.vedtaksperiodeId,
                                                                         )
                                                                     },
+                                                                kanAnnulleres = periode.kanAnnulleres,
                                                                 graderteAndreYtelserVersjon = periode.graderteAndreYtelserVersjon,
                                                                 grunnlagForLøpendeVilkårId = periode.grunnlagForLøpendeVilkårId,
                                                             )
@@ -453,6 +454,7 @@ class SaksbildeHenter(
                                                                         vedtaksperiodeId = it.vedtaksperiodeId,
                                                                     )
                                                                 },
+                                                            kanAnnulleres = periode.kanAnnulleres,
                                                             graderteAndreYtelserVersjon = periode.graderteAndreYtelserVersjon,
                                                             grunnlagForLøpendeVilkårId = periode.grunnlagForLøpendeVilkårId,
                                                         )

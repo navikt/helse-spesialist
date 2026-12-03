@@ -95,6 +95,7 @@ object Testdata {
                                                 periodetilstand = SnapshotPeriodetilstand.TILGODKJENNING,
                                                 pensjonsgivendeInntekter = emptyList(),
                                                 annulleringskandidater = emptyList(),
+                                                kanAnnulleres = false,
                                                 grunnbeløpsjustertGjennomsnitt = null,
                                                 graderteAndreYtelserVersjon = null,
                                                 grunnlagForLøpendeVilkårId = null,

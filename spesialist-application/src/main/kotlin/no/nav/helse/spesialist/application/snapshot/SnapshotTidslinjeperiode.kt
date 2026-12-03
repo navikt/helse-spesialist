@@ -59,6 +59,7 @@ data class SnapshotBeregnetPeriode(
     val vilkarsgrunnlagId: UUID?,
     val pensjonsgivendeInntekter: List<SnapshotPensjonsgivendeInntekt>,
     val annulleringskandidater: List<SnapshotAnnulleringskandidat>,
+    val kanAnnulleres: Boolean,
     val grunnbeløpsjustertGjennomsnitt: BigDecimal?,
     val graderteAndreYtelserVersjon: UUID?,
     val arbeidsgiverperiode: List<Periode>? = null,

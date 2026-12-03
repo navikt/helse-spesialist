@@ -18,6 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class SpleisRestClientTest {
     @Suppress("JUnitMalformedDeclaration")
@@ -167,6 +168,29 @@ class SpleisRestClientTest {
     }
 
     @Test
+    fun `mapper kanAnnulleres true fra beregnet periode`() {
+        assertEquals(true, kanAnnulleresFraSpleis(true))
+    }
+
+    @Test
+    fun `mapper kanAnnulleres false fra beregnet periode`() {
+        assertEquals(false, kanAnnulleresFraSpleis(false))
+    }
+
+    @Test
+    fun `feiler når beregnet periode mangler kanAnnulleres`() {
+        setupStub(okJson(REALISTISK_PERSON_RESPONS.replaceFirst("\"kanAnnulleres\": true,", "")))
+
+        val exception =
+            runCatching {
+                lagKlient().hentPerson(lagIdentitetsnummer().value)
+            }.exceptionOrNull()
+
+        assertNotNull(exception)
+        assertTrue("kanAnnulleres" in exception.message.orEmpty(), exception.message)
+    }
+
+    @Test
     fun `mapper begrunnelsen Oppholdskrav på en avvist dag`() {
         setupStub(okJson(REALISTISK_PERSON_RESPONS.replaceFirst("\"begrunnelser\": []", "\"begrunnelser\": [\"Oppholdskrav\"]")))
 
@@ -234,6 +258,25 @@ class SpleisRestClientTest {
 
         assertNotNull(exception)
         assertIs<IllegalStateException>(exception)
+    }
+
+    private fun kanAnnulleresFraSpleis(kanAnnulleres: Boolean): Boolean {
+        setupStub(okJson(REALISTISK_PERSON_RESPONS.replaceFirst("\"kanAnnulleres\": true", "\"kanAnnulleres\": $kanAnnulleres")))
+
+        val person = lagKlient().hentPerson(lagIdentitetsnummer().value)
+
+        assertNotNull(person)
+        val periode =
+            assertIs<SnapshotBeregnetPeriode>(
+                person
+                    .tilSnapshotPerson()
+                    .arbeidsgivere
+                    .single()
+                    .behandlinger
+                    .single()
+                    .perioder[1],
+            )
+        return periode.kanAnnulleres
     }
 
     private fun setupStub(response: ResponseDefinitionBuilder) {
@@ -365,6 +408,7 @@ class SpleisRestClientTest {
                           },
                           "vilkarsgrunnlagId": "00000000-0000-0000-0000-000000000003",
                           "annulleringskandidater": [],
+                          "kanAnnulleres": true,
                           "graderteAndreYtelserVersjon": "00000000-0000-0000-0000-000000000040",
                           "grunnlagForLøpendeVilkårId": "00000000-0000-0000-0000-000000000041",
                           "inntektstype": "EnArbeidsgiver"

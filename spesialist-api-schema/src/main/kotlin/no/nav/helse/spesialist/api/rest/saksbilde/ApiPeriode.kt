@@ -372,6 +372,7 @@ class ApiBeregnetPeriode(
     val vedtakBegrunnelser: List<ApiVedtakBegrunnelse>,
     val pensjonsgivendeInntekter: List<ApiPensjonsgivendeInntekt>,
     val annulleringskandidater: List<ApiAnnulleringskandidat>,
+    val kanAnnulleres: Boolean,
     val graderteAndreYtelserVersjon: UUID?,
     val grunnlagForLøpendeVilkårId: UUID?,
 ) : ApiPeriode

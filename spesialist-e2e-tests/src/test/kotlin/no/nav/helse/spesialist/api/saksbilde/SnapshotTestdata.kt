@@ -109,6 +109,7 @@ object SnapshotTestdata {
             ),
         pensjonsgivendeInntekter = emptyList(),
         annulleringskandidater = emptyList(),
+        kanAnnulleres = false,
         grunnbeløpsjustertGjennomsnitt = null,
         graderteAndreYtelserVersjon = null,
         grunnlagForLøpendeVilkårId = null,
