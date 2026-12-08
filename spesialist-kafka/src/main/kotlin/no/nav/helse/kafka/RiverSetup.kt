@@ -65,6 +65,7 @@ class RiverSetup(
             KommandokjedePåminnelseRiver(mediator),
             VeilederStansRiver(mediator),
             AvviksvurderingLøsningRiver(mediator),
+            GrunnlagForLøpendeVilkårLøsningRiver(mediator),
             OvervåkOverstyringerRiver(sessionFactory),
             MeldingOmMeldingHåndtertRiver(sessionFactory),
             SpleisBehandlingskoblingRiver(),

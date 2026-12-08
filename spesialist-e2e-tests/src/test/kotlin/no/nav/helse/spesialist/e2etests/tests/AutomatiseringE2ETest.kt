@@ -3,9 +3,13 @@ package no.nav.helse.spesialist.e2etests.tests
 import no.nav.helse.modell.utbetaling.Utbetalingtype
 import no.nav.helse.modell.vedtaksperiode.Periodetype
 import no.nav.helse.modell.vedtaksperiode.Yrkesaktivitetstype
+import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.testfixtures.des
 import no.nav.helse.spesialist.e2etests.AbstractE2EIntegrationTest
+import no.nav.helse.spesialist.e2etests.behovløserstubs.GrunnlagForLøpendeVilkårBehovLøser
 import org.junit.jupiter.api.Test
+import java.time.LocalDate
+import java.util.UUID
 
 class AutomatiseringE2ETest : AbstractE2EIntegrationTest() {
     @Test
@@ -46,6 +50,35 @@ class AutomatiseringE2ETest : AbstractE2EIntegrationTest() {
             assertGjeldendeOppgavestatus("AvventerSaksbehandler")
         }
         assertGodkjenningsbehovIkkeBesvart()
+    }
+
+    @Test
+    fun `fatter ikke automatisk vedtak når grunnlaget for løpende vilkår har dager til vurdering`() {
+        // Given:
+        grunnlagForLøpendeVilkårBehovLøser.dagerTilVurdering =
+            listOf(GrunnlagForLøpendeVilkårBehovLøser.DagTilVurdering(LocalDate.of(2018, 1, 10), organisasjonsnummer()))
+
+        // When:
+        val vedtaksperiode = søknadOgGodkjenningbehovKommerInn(grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkår.Id(UUID.randomUUID()))
+
+        // Then:
+        medPersonISpeil {
+            assertGjeldendeOppgavestatus("AvventerSaksbehandler")
+            assertVarselkoder(listOf("RV_SØ_8"), vedtaksperiode)
+        }
+        assertGodkjenningsbehovIkkeBesvart()
+    }
+
+    @Test
+    fun `fatter automatisk vedtak når grunnlaget for løpende vilkår ikke har dager til vurdering`() {
+        // When:
+        søknadOgGodkjenningbehovKommerInn(grunnlagForLøpendeVilkårId = GrunnlagForLøpendeVilkår.Id(UUID.randomUUID()))
+
+        // Then:
+        medPersonISpeil {
+            assertHarIkkeAktivOppgave()
+        }
+        assertGodkjenningsbehovBesvart(godkjent = true, automatiskBehandlet = true)
     }
 
     @Test

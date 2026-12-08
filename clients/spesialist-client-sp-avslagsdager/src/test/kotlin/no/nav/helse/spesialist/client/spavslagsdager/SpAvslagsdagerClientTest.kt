@@ -8,6 +8,7 @@ import com.github.tomakehurst.wiremock.client.WireMock.okJson
 import com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension
+import no.nav.helse.modell.vedtaksperiode.Yrkesaktivitetstype
 import no.nav.helse.spesialist.application.PersonPseudoId
 import no.nav.helse.spesialist.application.tilgangskontroll.AccessToken
 import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
@@ -54,7 +55,7 @@ class SpAvslagsdagerClientTest {
                             "grunnlagForLøpendeVilkårId": "${grunnlagId.value}",
                             "periode": {"fom": "2026-01-01", "tom": "2026-01-31"},
                             "dagerMedOppgittUtlandsopphold": [],
-                            "dagerTilVurdering": [{"dato": "2026-01-22", "kilder": []}],
+                            "dagerTilVurdering": [{"dato": "2026-01-22", "kilder": [], "yrkesaktiviteterTilVurdering": [{"yrkesaktivitetstype": "ARBEIDSTAKER", "organisasjonsnummer": "a1"}]}],
                             "vurderteDager": []
                         }""",
                     ),
@@ -70,6 +71,8 @@ class SpAvslagsdagerClientTest {
 
         assertEquals(grunnlagId, grunnlag.id)
         assertTrue(grunnlag.harDagerTilVurdering())
+        assertTrue(grunnlag.harDagerTilVurderingFor(Yrkesaktivitetstype.ARBEIDSTAKER, "a1"))
+        assertFalse(grunnlag.harDagerTilVurderingFor(Yrkesaktivitetstype.ARBEIDSTAKER, "a2"))
     }
 
     @Test
@@ -96,7 +99,10 @@ class SpAvslagsdagerClientTest {
             "{}",
             """{"dagerTilVurdering":null}""",
             """{"dagerTilVurdering":[{}]}""",
-            """{"dagerTilVurdering":[{"dato":"ugyldig"}]}""",
+            """{"dagerTilVurdering":[{"dato":"ugyldig", "yrkesaktiviteterTilVurdering": []}]}""",
+            """{"dagerTilVurdering":[{"dato":"2026-01-22"}]}""",
+            """{"dagerTilVurdering":[{"dato":"2026-01-22", "yrkesaktiviteterTilVurdering": [{"organisasjonsnummer": "a1"}]}]}""",
+            """{"dagerTilVurdering":[{"dato":"2026-01-22", "yrkesaktiviteterTilVurdering": [{"yrkesaktivitetstype": "UKJENT", "organisasjonsnummer": "a1"}]}]}""",
         ],
     )
     fun `ufullstendig grunnlag kan ikke brukes`(json: String) {

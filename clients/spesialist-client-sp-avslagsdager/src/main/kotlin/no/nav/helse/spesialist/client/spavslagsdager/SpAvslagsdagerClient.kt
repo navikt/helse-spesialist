@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.github.navikt.tbd_libs.access_token.AccessTokenProvider
 import no.nav.helse.modell.objectMapper
+import no.nav.helse.modell.vedtaksperiode.Yrkesaktivitetstype
 import no.nav.helse.spesialist.application.GrunnlagForLøpendeVilkårHenter
 import no.nav.helse.spesialist.application.PersonPseudoId
 import no.nav.helse.spesialist.application.tilgangskontroll.AccessToken
@@ -38,7 +39,7 @@ internal class SpAvslagsdagerClient(
                 check(response.code == 200) { "Oppslag i sp-avslagsdager feilet med HTTP ${response.code}" }
                 val grunnlag = objectMapper.readValue<ApiGrunnlag>(EntityUtils.toString(response.entity))
                 check(grunnlag.grunnlagForLøpendeVilkårId == grunnlagId.value) { "sp-avslagsdager svarte med et annet grunnlag" }
-                GrunnlagForLøpendeVilkår.fraOppslag(grunnlagId, grunnlag.dagerTilVurdering.map { it.dato })
+                GrunnlagForLøpendeVilkår.fraOppslag(grunnlagId, grunnlag.dagerTilVurdering.map { it.tilDomene() })
             }
     }
 }
@@ -52,4 +53,20 @@ private data class ApiGrunnlag(
 @JsonIgnoreProperties(ignoreUnknown = true)
 private data class ApiDagTilVurdering(
     @param:JsonProperty(required = true) val dato: LocalDate,
+    @param:JsonProperty(required = true) val yrkesaktiviteterTilVurdering: List<ApiYrkesaktivitet>,
+) {
+    fun tilDomene() =
+        GrunnlagForLøpendeVilkår.DagTilVurdering(
+            dato = dato,
+            yrkesaktiviteterTilVurdering =
+                yrkesaktiviteterTilVurdering.map {
+                    GrunnlagForLøpendeVilkår.YrkesaktivitetTilVurdering(it.yrkesaktivitetstype, it.organisasjonsnummer)
+                },
+        )
+}
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+private data class ApiYrkesaktivitet(
+    @param:JsonProperty(required = true) val yrkesaktivitetstype: Yrkesaktivitetstype,
+    val organisasjonsnummer: String?,
 )

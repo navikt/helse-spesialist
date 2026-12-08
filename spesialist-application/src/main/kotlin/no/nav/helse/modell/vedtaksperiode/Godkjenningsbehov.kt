@@ -373,6 +373,11 @@ internal class GodkjenningsbehovCommand(
                 vedtaksperiodeId = vedtaksperiodeId,
                 spleisBehandlingId = spleisBehandlingId,
             ),
+            VurderGrunnlagForLøpendeVilkår(
+                fødselsnummer = godkjenningsbehovData.fødselsnummer,
+                grunnlagForLøpendeVilkårId = godkjenningsbehovData.grunnlagForLøpendeVilkårId,
+                spleisBehandlingId = spleisBehandlingId,
+            ),
             PersisterVedtaksperiodetypeCommand(
                 vedtaksperiodeId = godkjenningsbehovData.vedtaksperiodeId,
                 vedtaksperiodetype = godkjenningsbehovData.periodetype,

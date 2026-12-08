@@ -49,6 +49,8 @@ fun Behov.behovName() =
         is Behov.ÅpneOppgaver -> "ÅpneOppgaver"
 
         is Behov.Avviksvurdering -> "Avviksvurdering"
+
+        is Behov.GrunnlagForLøpendeVilkår -> "GrunnlagForLøpendeVilkår"
     }
 
 private fun Behov.detaljer(): Map<String, Any?> =
@@ -65,6 +67,7 @@ private fun Behov.detaljer(): Map<String, Any?> =
         is Behov.Risikovurdering -> this.detaljer()
         is Behov.ÅpneOppgaver -> this.detaljer()
         is Behov.Avviksvurdering -> this.detaljer()
+        is Behov.GrunnlagForLøpendeVilkår -> mapOf("grunnlagForLøpendeVilkårId" to grunnlagForLøpendeVilkårId.value)
     }
 
 private fun Behov.Avviksvurdering.detaljer(): Map<String, Any> =

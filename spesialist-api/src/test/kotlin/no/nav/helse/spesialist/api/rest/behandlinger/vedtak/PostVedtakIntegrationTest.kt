@@ -22,6 +22,7 @@ import no.nav.helse.spesialist.domain.Varseldefinisjon
 import no.nav.helse.spesialist.domain.Varselvurdering
 import no.nav.helse.spesialist.domain.Vedtak
 import no.nav.helse.spesialist.domain.testfixtures.lagBehandling
+import no.nav.helse.spesialist.domain.testfixtures.lagDagTilVurdering
 import no.nav.helse.spesialist.domain.testfixtures.lagGrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.testfixtures.lagOppgave
 import no.nav.helse.spesialist.domain.testfixtures.lagSpleisBehandlingId
@@ -556,7 +557,7 @@ class PostVedtakIntegrationTest {
         val saksbehandler = lagSaksbehandler()
         val grunnlagId = GrunnlagForLøpendeVilkår.Id(UUID.randomUUID())
         integrationTestFixture.grunnlagForLøpendeVilkårHenter.grunnlag[grunnlagId] =
-            lagGrunnlagForLøpendeVilkår(grunnlagId, listOf(behandling.fom))
+            lagGrunnlagForLøpendeVilkår(grunnlagId, listOf(lagDagTilVurdering(behandling.fom)))
         val godkjenningsbehov = lagGodkjenningsbehov(behandling, vedtaksperiode, grunnlagForLøpendeVilkårId = grunnlagId)
 
         sessionContext.saksbehandlerRepository.lagre(saksbehandler)
@@ -622,7 +623,7 @@ class PostVedtakIntegrationTest {
             lagGrunnlagForLøpendeVilkår(gammeltGrunnlagId)
         val nyttGrunnlagId = GrunnlagForLøpendeVilkår.Id(UUID.randomUUID())
         integrationTestFixture.grunnlagForLøpendeVilkårHenter.grunnlag[nyttGrunnlagId] =
-            lagGrunnlagForLøpendeVilkår(nyttGrunnlagId, listOf(behandling.fom))
+            lagGrunnlagForLøpendeVilkår(nyttGrunnlagId, listOf(lagDagTilVurdering(behandling.fom)))
         val vedtaksperiode = sessionContext.vedtaksperiodeRepository.finnOrNull(behandling.vedtaksperiodeId)!!
         val nyttBehov = lagGodkjenningsbehov(behandling, vedtaksperiode, nyttGrunnlagId).also(sessionContext.meldingDao::lagre)
         val oppgave = sessionContext.oppgaveRepository.finnOrNull(behandling.spleisBehandlingId!!)!!

@@ -65,6 +65,7 @@ abstract class AbstractE2EIntegrationTest {
     protected val vergemålBehovLøser = finnLøserForDenneTesten<VergemålBehovLøser>()
     protected val egenAnsattBehovLøser = finnLøserForDenneTesten<EgenAnsattBehovLøser>()
     protected val fullmaktBehovLøser = finnLøserForDenneTesten<FullmaktBehovLøser>()
+    protected val grunnlagForLøpendeVilkårBehovLøser = finnLøserForDenneTesten<GrunnlagForLøpendeVilkårBehovLøser>()
 
     private inline fun <reified T : AbstractBehovLøser> finnLøserForDenneTesten() = behovLøserStub.finnLøser<T>(testContext.person.fødselsnummer)
 

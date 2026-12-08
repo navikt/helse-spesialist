@@ -5,6 +5,7 @@ import no.nav.helse.spesialist.application.testfixtures.lagGodkjenningsbehov
 import no.nav.helse.spesialist.application.tilgangskontroll.AccessToken
 import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.oppgave.Oppgave
+import no.nav.helse.spesialist.domain.testfixtures.lagDagTilVurdering
 import no.nav.helse.spesialist.domain.testfixtures.lagGrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.testfixtures.lagOppgave
 import org.junit.jupiter.api.Test
@@ -19,7 +20,7 @@ internal class GrunnlagForLøpendeVilkårKontrollTest : ApplicationTest() {
 
     @Test
     fun `grunnlag med dager til vurdering`() {
-        val grunnlag = lagGrunnlagForLøpendeVilkår(dagerTilVurdering = listOf(behandling1.fom)).also { henter.grunnlag[it.id] = it }
+        val grunnlag = lagGrunnlagForLøpendeVilkår(dagerTilVurdering = listOf(lagDagTilVurdering(behandling1.fom))).also { henter.grunnlag[it.id] = it }
 
         assertTrue(kontroll.harDagerTilVurdering(lagOppgaveMedBehov(grunnlag.id), person.id, TOKEN))
     }
@@ -27,7 +28,7 @@ internal class GrunnlagForLøpendeVilkårKontrollTest : ApplicationTest() {
     @Test
     fun `dager til vurdering i grunnlaget som behovet peker på, sperrer også utenfor oppgavens vedtaksperiodes fom-tom-periode`() {
         val dagEtterPerioden = behandling1.tom.plusDays(1)
-        val grunnlag = lagGrunnlagForLøpendeVilkår(dagerTilVurdering = listOf(dagEtterPerioden)).also { henter.grunnlag[it.id] = it }
+        val grunnlag = lagGrunnlagForLøpendeVilkår(dagerTilVurdering = listOf(lagDagTilVurdering(dagEtterPerioden))).also { henter.grunnlag[it.id] = it }
 
         assertTrue(kontroll.harDagerTilVurdering(lagOppgaveMedBehov(grunnlag.id), person.id, TOKEN))
     }

@@ -20,6 +20,7 @@ import no.nav.helse.spesialist.domain.oppgave.Egenskap
 import no.nav.helse.spesialist.domain.oppgave.Oppgave
 import no.nav.helse.spesialist.domain.testfixtures.jan
 import no.nav.helse.spesialist.domain.testfixtures.lagBehandling
+import no.nav.helse.spesialist.domain.testfixtures.lagDagTilVurdering
 import no.nav.helse.spesialist.domain.testfixtures.lagGrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.testfixtures.lagOppgave
 import no.nav.helse.spesialist.domain.testfixtures.lagSpleisBehandlingId
@@ -375,7 +376,7 @@ class PostSendTilGodkjenningIntegrationTest {
         val person = lagPerson().also(sessionContext.personRepository::lagre)
         val vedtaksperiode = lagVedtaksperiode(identitetsnummer = person.id).also(sessionContext.vedtaksperiodeRepository::lagre)
         val behandling = lagBehandling(vedtaksperiodeId = vedtaksperiode.id).also(sessionContext.behandlingRepository::lagre)
-        val grunnlag = lagGrunnlagForLøpendeVilkår(dagerTilVurdering = dagerTilVurdering)
+        val grunnlag = lagGrunnlagForLøpendeVilkår(dagerTilVurdering = dagerTilVurdering.map { lagDagTilVurdering(it) })
         integrationTestFixture.grunnlagForLøpendeVilkårHenter.grunnlag[grunnlag.id] = grunnlag
         val oppgave = lagOppgaveMedBehov(behandling, vedtaksperiode, grunnlag.id)
         sessionContext.totrinnsvurderingRepository.lagre(Totrinnsvurdering.ny(person.id.value))

@@ -39,7 +39,8 @@ class MeldingMediator(
     private val ignorerMeldingerForUkjentePersoner: Boolean,
     private val versjonAvKode: String,
     poisonPillTimeToLive: Duration = Duration.ofMinutes(1),
-) : Meldingmottaker {
+) : Meldingmottaker,
+    Løsningsmottaker {
     private val poisonPillsCache: LoadingCache<Unit, PoisonPills> =
         Caffeine
             .newBuilder()
@@ -91,7 +92,7 @@ class MeldingMediator(
     var meldingenHarBlittBehandletAvEnRiver: ThreadLocal<Boolean> = ThreadLocal.withInitial { false }
 
     // samler opp løsninger
-    fun løsning(
+    override fun løsning(
         hendelseId: UUID,
         contextId: UUID,
         behovId: UUID,

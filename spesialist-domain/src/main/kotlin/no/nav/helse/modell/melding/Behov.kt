@@ -50,6 +50,10 @@ sealed interface Behov : UtgåendeMelding {
         val vedtaksperiodeId: UUID,
     ) : Behov
 
+    data class GrunnlagForLøpendeVilkår(
+        val grunnlagForLøpendeVilkårId: no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår.Id,
+    ) : Behov
+
     data class Risikovurdering(
         val vedtaksperiodeId: UUID,
         val organisasjonsnummer: String,

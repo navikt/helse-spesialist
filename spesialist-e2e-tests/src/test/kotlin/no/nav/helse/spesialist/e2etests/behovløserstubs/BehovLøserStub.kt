@@ -45,6 +45,7 @@ class BehovLøserStub(
                 InntekterForSykepengegrunnlagBehovLøser(arbeidsgiver.organisasjonsnummer),
                 RisikovurderingBehovLøser(),
                 FullmaktBehovLøser(),
+                GrunnlagForLøpendeVilkårBehovLøser(),
                 VergemålBehovLøser(),
                 ÅpneOppgaverBehovLøser(),
             )
