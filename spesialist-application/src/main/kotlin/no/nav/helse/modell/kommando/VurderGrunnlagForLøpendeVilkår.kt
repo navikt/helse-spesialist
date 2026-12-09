@@ -6,6 +6,7 @@ import no.nav.helse.modell.person.vedtaksperiode.Varselkode.RV_SØ_8
 import no.nav.helse.spesialist.application.Outbox
 import no.nav.helse.spesialist.domain.Behandling
 import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
+import no.nav.helse.spesialist.domain.Periode
 import no.nav.helse.spesialist.domain.SpleisBehandlingId
 import no.nav.helse.spesialist.domain.Varsel
 import no.nav.helse.spesialist.domain.Varsel.Companion.reaktiverEksisterendeEllerOpprettNytt
@@ -13,7 +14,8 @@ import no.nav.helse.spesialist.domain.Varsel.Companion.reaktiverEksisterendeElle
 /**
  * Henter grunnlaget for løpende vilkår fra sp-avslagsdager før automatiseringen, og legger på eller deaktiverer
  * varsler ut fra dagene til vurdering. I dag er oppholdskravet det eneste løpende vilkåret, og dager til vurdering
- * gir RV_SØ_8.
+ * gir RV_SØ_8 på behandlingene som har dagen i perioden sin. En behandling med bare vurderte dager beholder varselet,
+ * så saksbehandler må vurdere det. De andre behandlingene får varselet deaktivert.
  */
 internal class VurderGrunnlagForLøpendeVilkår(
     private val fødselsnummer: String,
@@ -44,28 +46,31 @@ internal class VurderGrunnlagForLøpendeVilkår(
             sessionContext.behandlingRepository
                 .finnBehandlingspakke(behandling, fødselsnummer)
                 .filterNot { it.tilstand == Behandling.Tilstand.VedtakFattet }
+        val yrkesaktivitetsperioder = behandlingerSomKanEndres.associateWith { yrkesaktivitetsperiode(sessionContext, it) }
         val behandlingerTilVurdering =
-            behandlingerSomKanEndres
-                .filter { grunnlag.harDagerTilVurderingFor(sessionContext, it) }
-                .ifEmpty { if (grunnlag.harDagerTilVurdering()) listOf(behandling) else emptyList() }
+            yrkesaktivitetsperioder.filterValues { it != null && grunnlag.harDagerTilVurderingFor(it) }.keys
 
-        behandlingerSomKanEndres.forEach {
-            val varsler = sessionContext.varselRepository.finnVarslerFor(it.id)
-            if (it in behandlingerTilVurdering) {
-                leggPåVarsel(sessionContext, it, varsler)
-            } else {
-                deaktiverVarsel(sessionContext, varsler)
+        yrkesaktivitetsperioder.forEach { (behandlingIPakken, yrkesaktivitetsperiode) ->
+            val varsler = sessionContext.varselRepository.finnVarslerFor(behandlingIPakken.id)
+            when {
+                behandlingIPakken in behandlingerTilVurdering -> leggPåVarsel(sessionContext, behandlingIPakken, varsler)
+                yrkesaktivitetsperiode != null && grunnlag.harVurderteDagerFor(yrkesaktivitetsperiode) -> Unit
+                else -> deaktiverVarsel(sessionContext, varsler)
             }
         }
         return true
     }
 
-    private fun GrunnlagForLøpendeVilkår.harDagerTilVurderingFor(
+    private fun yrkesaktivitetsperiode(
         sessionContext: SessionContext,
         behandling: Behandling,
-    ): Boolean {
-        val vedtaksperiode = sessionContext.vedtaksperiodeRepository.finnOrNull(behandling.vedtaksperiodeId) ?: return false
-        return harDagerTilVurderingFor(behandling.yrkesaktivitetstype, vedtaksperiode.organisasjonsnummer)
+    ): GrunnlagForLøpendeVilkår.Yrkesaktivitetsperiode? {
+        val vedtaksperiode = sessionContext.vedtaksperiodeRepository.finnOrNull(behandling.vedtaksperiodeId) ?: return null
+        return GrunnlagForLøpendeVilkår.Yrkesaktivitetsperiode(
+            behandling.yrkesaktivitetstype,
+            vedtaksperiode.organisasjonsnummer,
+            Periode(behandling.fom, behandling.tom),
+        )
     }
 
     private fun leggPåVarsel(

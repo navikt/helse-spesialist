@@ -10,6 +10,7 @@ import no.nav.helse.mediator.Løsningsmottaker
 import no.nav.helse.mediator.asUUID
 import no.nav.helse.modell.vedtaksperiode.Yrkesaktivitetstype
 import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
+import tools.jackson.databind.JsonNode
 
 class GrunnlagForLøpendeVilkårLøsningRiver(
     private val mediator: Løsningsmottaker,
@@ -32,6 +33,7 @@ class GrunnlagForLøpendeVilkårLøsningRiver(
                     interestedIn("organisasjonsnummer")
                 }
             }
+            it.interestedIn("@løsning.$BEHOV.vurderteDager")
         }
 
     override fun onPacket(
@@ -55,21 +57,25 @@ class GrunnlagForLøpendeVilkårLøsningRiver(
             id = GrunnlagForLøpendeVilkår.Id(packet["$BEHOV.grunnlagForLøpendeVilkårId"].asUUID()),
             dagerTilVurdering =
                 packet["@løsning.$BEHOV.dagerTilVurdering"].toList().map { dag ->
-                    GrunnlagForLøpendeVilkår.DagTilVurdering(
-                        dato = dag["dato"].asLocalDate(),
-                        yrkesaktiviteterTilVurdering =
-                            dag["yrkesaktiviteterTilVurdering"].toList().map { yrkesaktivitet ->
-                                GrunnlagForLøpendeVilkår.YrkesaktivitetTilVurdering(
-                                    yrkesaktivitetstype = Yrkesaktivitetstype.valueOf(yrkesaktivitet["yrkesaktivitetstype"].asString()),
-                                    organisasjonsnummer =
-                                        yrkesaktivitet["organisasjonsnummer"]
-                                            ?.takeUnless { it.isNull || it.isMissingNode }
-                                            ?.asString(),
-                                )
-                            },
-                    )
+                    GrunnlagForLøpendeVilkår.DagTilVurdering(dag["dato"].asLocalDate(), yrkesaktiviteter(dag["yrkesaktiviteterTilVurdering"]))
+                },
+            // Mangler i løsninger fra eldre versjoner av sp-avslagsdager
+            vurderteDager =
+                packet["@løsning.$BEHOV.vurderteDager"].toList().map { dag ->
+                    GrunnlagForLøpendeVilkår.VurdertDag(dag["dato"].asLocalDate(), yrkesaktiviteter(dag["yrkesaktiviteter"]))
                 },
         )
+
+    private fun yrkesaktiviteter(node: JsonNode) =
+        node.toList().map { yrkesaktivitet ->
+            GrunnlagForLøpendeVilkår.YrkesaktivitetTilVurdering(
+                yrkesaktivitetstype = Yrkesaktivitetstype.valueOf(yrkesaktivitet["yrkesaktivitetstype"].asString()),
+                organisasjonsnummer =
+                    yrkesaktivitet["organisasjonsnummer"]
+                        ?.takeUnless { it.isNull || it.isMissingNode }
+                        ?.asString(),
+            )
+        }
 
     private companion object {
         const val BEHOV = "GrunnlagForLøpendeVilkår"

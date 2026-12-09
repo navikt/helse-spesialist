@@ -11,7 +11,8 @@ class GrunnlagForLøpendeVilkårKontroll(
     private val personPseudoIdProvider: PersonPseudoIdProvider,
 ) {
     /**
-     * Om grunnlaget for løpende vilkår i oppgavens godkjenningsbehov har dager som saksbehandler ikke har vurdert.
+     * Om grunnlaget for løpende vilkår i oppgavens godkjenningsbehov har dager til og med tom for perioden som saksbehandler
+     * ikke har vurdert. Senere dager sperrer perioden de hører til, fordi Spleis godkjenner periodene i rekkefølge.
      * Et behov uten `grunnlagForLøpendeVilkårId` har ingenting å slå opp, og gir `false`.
      */
     fun harDagerTilVurdering(
@@ -19,14 +20,10 @@ class GrunnlagForLøpendeVilkårKontroll(
         identitetsnummer: Identitetsnummer,
         accessToken: AccessToken,
     ): Boolean {
-        val grunnlagId =
-            transaksjon.meldingDao
-                .finnGodkjenningsbehov(oppgave.godkjenningsbehovId)
-                .data()
-                .grunnlagForLøpendeVilkårId
-                ?: return false
+        val behov = transaksjon.meldingDao.finnGodkjenningsbehov(oppgave.godkjenningsbehovId).data()
+        val grunnlagId = behov.grunnlagForLøpendeVilkårId ?: return false
         return henter
             .hent(personPseudoIdProvider.nyPersonPseudoId(identitetsnummer), grunnlagId, accessToken)
-            .harDagerTilVurdering()
+            .harDagerTilVurderingTilOgMed(behov.periodeTom)
     }
 }

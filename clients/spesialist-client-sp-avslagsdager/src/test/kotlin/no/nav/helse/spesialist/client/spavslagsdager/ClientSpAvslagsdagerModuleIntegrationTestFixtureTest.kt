@@ -5,6 +5,7 @@ import no.nav.helse.spesialist.application.PersonPseudoId
 import no.nav.helse.spesialist.application.tilgangskontroll.AccessToken
 import no.nav.helse.spesialist.client.spavslagsdager.testfixtures.ClientSpAvslagsdagerModuleIntegrationTestFixture
 import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
+import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,6 +31,6 @@ class ClientSpAvslagsdagerModuleIntegrationTestFixtureTest {
         val grunnlag = klient.hent(PersonPseudoId.fraUUID(UUID.randomUUID()), grunnlagId, AccessToken("saksbehandler-token"))
 
         assertEquals(grunnlagId, grunnlag.id)
-        assertFalse(grunnlag.harDagerTilVurdering())
+        assertFalse(grunnlag.harDagerTilVurderingTilOgMed(LocalDate.MAX))
     }
 }

@@ -12,9 +12,11 @@ import no.nav.helse.modell.vedtaksperiode.Yrkesaktivitetstype
 import no.nav.helse.spesialist.application.PersonPseudoId
 import no.nav.helse.spesialist.application.tilgangskontroll.AccessToken
 import no.nav.helse.spesialist.domain.GrunnlagForLøpendeVilkår
+import no.nav.helse.spesialist.domain.Periode
 import org.junit.jupiter.api.extension.RegisterExtension
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,6 +26,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SpAvslagsdagerClientTest {
+    private val januar = Periode(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31))
+
     @RegisterExtension
     val wireMock: WireMockExtension = WireMockExtension.newInstance().options(wireMockConfig().dynamicPort()).build()
 
@@ -70,16 +74,15 @@ class SpAvslagsdagerClientTest {
         val grunnlag = klient.hent(personId, grunnlagId, AccessToken("saksbehandler-token"))
 
         assertEquals(grunnlagId, grunnlag.id)
-        assertTrue(grunnlag.harDagerTilVurdering())
-        assertTrue(grunnlag.harDagerTilVurderingFor(Yrkesaktivitetstype.ARBEIDSTAKER, "a1"))
-        assertFalse(grunnlag.harDagerTilVurderingFor(Yrkesaktivitetstype.ARBEIDSTAKER, "a2"))
+        assertTrue(grunnlag.harDagerTilVurderingFor(GrunnlagForLøpendeVilkår.Yrkesaktivitetsperiode(Yrkesaktivitetstype.ARBEIDSTAKER, "a1", januar)))
+        assertFalse(grunnlag.harDagerTilVurderingFor(GrunnlagForLøpendeVilkår.Yrkesaktivitetsperiode(Yrkesaktivitetstype.ARBEIDSTAKER, "a2", januar)))
     }
 
     @Test
     fun `grunnlag uten dager til vurdering kan brukes`() {
         stub("""{"grunnlagForLøpendeVilkårId": "${grunnlagId.value}", "dagerTilVurdering": []}""")
 
-        assertFalse(klient().hent(personId, grunnlagId, AccessToken("saksbehandler-token")).harDagerTilVurdering())
+        assertFalse(klient().hent(personId, grunnlagId, AccessToken("saksbehandler-token")).harDagerTilVurderingTilOgMed(januar.tom))
     }
 
     @ParameterizedTest

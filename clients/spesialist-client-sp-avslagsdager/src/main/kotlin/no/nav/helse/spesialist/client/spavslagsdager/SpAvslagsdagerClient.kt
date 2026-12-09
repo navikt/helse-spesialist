@@ -39,7 +39,8 @@ internal class SpAvslagsdagerClient(
                 check(response.code == 200) { "Oppslag i sp-avslagsdager feilet med HTTP ${response.code}" }
                 val grunnlag = objectMapper.readValue<ApiGrunnlag>(EntityUtils.toString(response.entity))
                 check(grunnlag.grunnlagForLøpendeVilkårId == grunnlagId.value) { "sp-avslagsdager svarte med et annet grunnlag" }
-                GrunnlagForLøpendeVilkår.fraOppslag(grunnlagId, grunnlag.dagerTilVurdering.map { it.tilDomene() })
+                // De vurderte dagene i REST-svaret har ikke yrkesaktivitetene, bare Kafka-løsningen har dem. Sperren ved godkjenning trenger bare dagene til vurdering.
+                GrunnlagForLøpendeVilkår.fraOppslag(grunnlagId, grunnlag.dagerTilVurdering.map { it.tilDomene() }, vurderteDager = emptyList())
             }
     }
 }

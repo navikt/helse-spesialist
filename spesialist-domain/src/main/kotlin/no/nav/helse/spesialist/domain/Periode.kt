@@ -13,6 +13,8 @@ data class Periode(
 
     fun datoer(): List<LocalDate> = fom.datesUntil(tom.plusDays(1)).toList()
 
+    operator fun contains(dato: LocalDate) = dato in fom..tom
+
     infix fun overlapper(other: Periode) = fom <= other.tom && tom >= other.fom
 
     infix fun overlapperEnAv(perioder: List<Periode>) = perioder.any { this overlapper it }

@@ -26,11 +26,19 @@ internal class GrunnlagForLøpendeVilkårKontrollTest : ApplicationTest() {
     }
 
     @Test
-    fun `dager til vurdering i grunnlaget som behovet peker på, sperrer også utenfor oppgavens vedtaksperiodes fom-tom-periode`() {
+    fun `dager til vurdering før oppgavens vedtaksperiode sperrer`() {
+        val dagFørPerioden = behandling1.fom.minusDays(1)
+        val grunnlag = lagGrunnlagForLøpendeVilkår(dagerTilVurdering = listOf(lagDagTilVurdering(dagFørPerioden))).also { henter.grunnlag[it.id] = it }
+
+        assertTrue(kontroll.harDagerTilVurdering(lagOppgaveMedBehov(grunnlag.id), person.id, TOKEN))
+    }
+
+    @Test
+    fun `dager til vurdering etter oppgavens vedtaksperiode sperrer ikke, de sperrer perioden de hører til`() {
         val dagEtterPerioden = behandling1.tom.plusDays(1)
         val grunnlag = lagGrunnlagForLøpendeVilkår(dagerTilVurdering = listOf(lagDagTilVurdering(dagEtterPerioden))).also { henter.grunnlag[it.id] = it }
 
-        assertTrue(kontroll.harDagerTilVurdering(lagOppgaveMedBehov(grunnlag.id), person.id, TOKEN))
+        assertFalse(kontroll.harDagerTilVurdering(lagOppgaveMedBehov(grunnlag.id), person.id, TOKEN))
     }
 
     @Test

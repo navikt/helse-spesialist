@@ -16,6 +16,8 @@ import no.nav.helse.spesialist.domain.testfixtures.lagBehandling
 import no.nav.helse.spesialist.domain.testfixtures.lagDagTilVurdering
 import no.nav.helse.spesialist.domain.testfixtures.lagGrunnlagForLøpendeVilkår
 import no.nav.helse.spesialist.domain.testfixtures.lagVedtaksperiode
+import no.nav.helse.spesialist.domain.testfixtures.lagVurdertDag
+import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -88,14 +90,6 @@ internal class VurderGrunnlagForLøpendeVilkårTest : ApplicationTest() {
     }
 
     @Test
-    fun `varsel på behandlingen i godkjenningsbehovet når ingen yrkesaktivitet i pakken er til vurdering`() {
-        commandContext.add(grunnlag(dagTilVurderingFor("a3")))
-
-        assertTrue(kommando().resume(commandContext, sessionContext, outbox))
-        gjeldendeBehandling.assertHarVarsel(RV_SØ_8.name, Varsel.Status.AKTIV)
-    }
-
-    @Test
     fun `aktivt varsel blir inaktivt når nytt grunnlag ikke har dager til vurdering for yrkesaktiviteten`() {
         val behandlingForA2 = behandlingFor(a2).also { it.nyttVarsel(RV_SØ_8.name) }
         commandContext.add(grunnlag(dagTilVurderingFor(a1)))
@@ -132,7 +126,48 @@ internal class VurderGrunnlagForLøpendeVilkårTest : ApplicationTest() {
 
         assertTrue(kommando().resume(commandContext, sessionContext, outbox))
         vedtattForA2.assertHarIkkeVarsel(RV_SØ_8.name)
+        gjeldendeBehandling.assertHarIkkeVarsel(RV_SØ_8.name)
+    }
+
+    @Test
+    fun `varsel bare på AUU-en med dagen til vurdering, ikke på forlengelsen`() {
+        val auu = behandlingFor(a1, fom = 1.jan(2026), tom = 16.jan(2026), tilstand = Behandling.Tilstand.AvsluttetUtenVedtak)
+        val forlengelse = behandlingFor(a1, fom = 17.jan(2026), tom = 31.jan(2026))
+        commandContext.add(grunnlag(dagTilVurderingFor(a1)))
+
+        assertTrue(kommando(forlengelse).resume(commandContext, sessionContext, outbox))
+        auu.assertHarVarsel(RV_SØ_8.name, Varsel.Status.AKTIV)
+        forlengelse.assertHarIkkeVarsel(RV_SØ_8.name)
+    }
+
+    @Test
+    fun `aktivt varsel blir liggende når dagen i perioden er vurdert`() {
+        gjeldendeBehandling.nyttVarsel(RV_SØ_8.name)
+        commandContext.add(grunnlag(vurderteDager = listOf(vurdertDagFor(a1))))
+
+        assertTrue(kommando().resume(commandContext, sessionContext, outbox))
         gjeldendeBehandling.assertHarVarsel(RV_SØ_8.name, Varsel.Status.AKTIV)
+    }
+
+    @Test
+    fun `vurdert varsel blir liggende når dagen i perioden er vurdert`() {
+        gjeldendeBehandling.nyttVarsel(RV_SØ_8.name, Varsel.Status.VURDERT)
+        commandContext.add(grunnlag(vurderteDager = listOf(vurdertDagFor(a1))))
+
+        assertTrue(kommando().resume(commandContext, sessionContext, outbox))
+        gjeldendeBehandling.assertHarVarsel(RV_SØ_8.name, Varsel.Status.VURDERT)
+        gjeldendeBehandling.assertAntallVarsler(1)
+    }
+
+    @Test
+    fun `varselet på forlengelsen blir inaktivt når den vurderte dagen er i AUU-en`() {
+        val auu = behandlingFor(a1, fom = 1.jan(2026), tom = 16.jan(2026), tilstand = Behandling.Tilstand.AvsluttetUtenVedtak).also { it.nyttVarsel(RV_SØ_8.name) }
+        val forlengelse = behandlingFor(a1, fom = 17.jan(2026), tom = 31.jan(2026)).also { it.nyttVarsel(RV_SØ_8.name) }
+        commandContext.add(grunnlag(vurderteDager = listOf(vurdertDagFor(a1))))
+
+        assertTrue(kommando(forlengelse).resume(commandContext, sessionContext, outbox))
+        auu.assertHarVarsel(RV_SØ_8.name, Varsel.Status.AKTIV)
+        forlengelse.assertHarVarsel(RV_SØ_8.name, Varsel.Status.INAKTIV)
     }
 
     @Test
@@ -154,23 +189,34 @@ internal class VurderGrunnlagForLøpendeVilkårTest : ApplicationTest() {
         gjeldendeBehandling.assertHarVarsel(RV_SØ_8.name, Varsel.Status.AKTIV)
     }
 
-    private fun kommando(grunnlagId: GrunnlagForLøpendeVilkår.Id? = this.grunnlagId) =
-        VurderGrunnlagForLøpendeVilkår(
-            fødselsnummer = person.id.value,
-            grunnlagForLøpendeVilkårId = grunnlagId,
-            spleisBehandlingId = gjeldendeBehandling.spleisBehandlingId!!,
-        )
+    private fun kommando(grunnlagId: GrunnlagForLøpendeVilkår.Id? = this.grunnlagId) = kommando(gjeldendeBehandling, grunnlagId)
 
-    private fun grunnlag(vararg dagerTilVurdering: GrunnlagForLøpendeVilkår.DagTilVurdering) = lagGrunnlagForLøpendeVilkår(id = grunnlagId, dagerTilVurdering = dagerTilVurdering.toList())
+    private fun kommando(
+        behandling: Behandling,
+        grunnlagId: GrunnlagForLøpendeVilkår.Id? = this.grunnlagId,
+    ) = VurderGrunnlagForLøpendeVilkår(
+        fødselsnummer = person.id.value,
+        grunnlagForLøpendeVilkårId = grunnlagId,
+        spleisBehandlingId = behandling.spleisBehandlingId!!,
+    )
+
+    private fun grunnlag(
+        vararg dagerTilVurdering: GrunnlagForLøpendeVilkår.DagTilVurdering,
+        vurderteDager: List<GrunnlagForLøpendeVilkår.VurdertDag> = emptyList(),
+    ) = lagGrunnlagForLøpendeVilkår(id = grunnlagId, dagerTilVurdering = dagerTilVurdering.toList(), vurderteDager = vurderteDager)
 
     private fun dagTilVurderingFor(organisasjonsnummer: String) = lagDagTilVurdering(10.jan(2026), YrkesaktivitetTilVurdering(Yrkesaktivitetstype.ARBEIDSTAKER, organisasjonsnummer))
 
+    private fun vurdertDagFor(organisasjonsnummer: String) = lagVurdertDag(10.jan(2026), YrkesaktivitetTilVurdering(Yrkesaktivitetstype.ARBEIDSTAKER, organisasjonsnummer))
+
     private fun behandlingFor(
         organisasjonsnummer: String,
+        fom: LocalDate = 1.jan(2026),
+        tom: LocalDate = 31.jan(2026),
         tilstand: Behandling.Tilstand = Behandling.Tilstand.KlarTilBehandling,
     ): Behandling {
         val vedtaksperiode = lagVedtaksperiode(identitetsnummer = person.id, organisasjonsnummer = organisasjonsnummer).also { sessionContext.vedtaksperiodeRepository.lagre(it) }
-        return lagBehandling(vedtaksperiodeId = vedtaksperiode.id, fom = 1.jan(2026), tom = 31.jan(2026), skjæringstidspunkt = 1.jan(2026), tilstand = tilstand)
+        return lagBehandling(vedtaksperiodeId = vedtaksperiode.id, fom = fom, tom = tom, skjæringstidspunkt = 1.jan(2026), tilstand = tilstand)
             .also { sessionContext.behandlingRepository.lagre(it) }
     }
 }

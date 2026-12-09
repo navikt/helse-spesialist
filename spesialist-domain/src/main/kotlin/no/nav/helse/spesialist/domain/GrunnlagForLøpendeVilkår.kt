@@ -8,6 +8,7 @@ import java.util.UUID
 class GrunnlagForLøpendeVilkår private constructor(
     val id: Id,
     private val dagerTilVurdering: List<DagTilVurdering>,
+    private val vurderteDager: List<VurdertDag>,
 ) {
     @JvmInline
     value class Id(
@@ -17,6 +18,12 @@ class GrunnlagForLøpendeVilkår private constructor(
     data class DagTilVurdering(
         val dato: LocalDate,
         val yrkesaktiviteterTilVurdering: List<YrkesaktivitetTilVurdering>,
+    ) : ValueObject
+
+    /** En dag med oppgitt utlandsopphold som saksbehandler har vurdert, med yrkesaktivitetene den ellers ville vært til vurdering for. */
+    data class VurdertDag(
+        val dato: LocalDate,
+        val yrkesaktiviteter: List<YrkesaktivitetTilVurdering>,
     ) : ValueObject
 
     /** Selvstendig har ikke organisasjonsnummer. */
@@ -32,20 +39,31 @@ class GrunnlagForLøpendeVilkår private constructor(
                 (this.organisasjonsnummer == null || this.organisasjonsnummer == organisasjonsnummer)
     }
 
-    fun harDagerTilVurdering(): Boolean = dagerTilVurdering.isNotEmpty()
+    /** Perioden til en behandling hos en yrkesaktivitet. Selvstendig har typen som organisasjonsnummer. */
+    data class Yrkesaktivitetsperiode(
+        val yrkesaktivitetstype: Yrkesaktivitetstype,
+        val organisasjonsnummer: String,
+        val periode: Periode,
+    ) : ValueObject {
+        internal fun dekker(
+            dato: LocalDate,
+            yrkesaktiviteter: List<YrkesaktivitetTilVurdering>,
+        ): Boolean = dato in periode && yrkesaktiviteter.any { it.gjelder(yrkesaktivitetstype, organisasjonsnummer) }
+    }
 
-    fun harDagerTilVurderingFor(
-        yrkesaktivitetstype: Yrkesaktivitetstype,
-        organisasjonsnummer: String,
-    ): Boolean =
-        dagerTilVurdering.any { dag ->
-            dag.yrkesaktiviteterTilVurdering.any { it.gjelder(yrkesaktivitetstype, organisasjonsnummer) }
-        }
+    fun harDagerTilVurderingTilOgMed(dato: LocalDate): Boolean = dagerTilVurdering.any { it.dato <= dato }
+
+    fun harDagerTilVurderingFor(yrkesaktivitetsperiode: Yrkesaktivitetsperiode): Boolean =
+        dagerTilVurdering.any { yrkesaktivitetsperiode.dekker(it.dato, it.yrkesaktiviteterTilVurdering) }
+
+    fun harVurderteDagerFor(yrkesaktivitetsperiode: Yrkesaktivitetsperiode): Boolean =
+        vurderteDager.any { yrkesaktivitetsperiode.dekker(it.dato, it.yrkesaktiviteter) }
 
     companion object {
         fun fraOppslag(
             id: Id,
             dagerTilVurdering: List<DagTilVurdering>,
-        ): GrunnlagForLøpendeVilkår = GrunnlagForLøpendeVilkår(id, dagerTilVurdering.toList())
+            vurderteDager: List<VurdertDag>,
+        ): GrunnlagForLøpendeVilkår = GrunnlagForLøpendeVilkår(id, dagerTilVurdering.toList(), vurderteDager.toList())
     }
 }
