@@ -323,6 +323,7 @@ internal class AvbrytTotrinnsvurderingCommandTest : ApplicationTest() {
                 tidspunkt = Instant.now(),
                 skjæringstidspunkt = skjæringstidspunkt,
                 behandlingId = behandlingId,
+                vedtaksperiodeId = null,
                 totrinnsvurderingId = totrinnsvurderingId,
             ),
         )

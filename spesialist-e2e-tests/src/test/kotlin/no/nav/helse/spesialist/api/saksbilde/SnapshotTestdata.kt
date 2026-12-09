@@ -76,6 +76,7 @@ object SnapshotTestdata {
         skjaeringstidspunkt = LocalDate.now(),
         tidslinje = emptyList(),
         vedtaksperiodeId = vedtaksperiodeId,
+        behandlingLukket = null,
         forbrukteSykedager = null,
         gjenstaendeSykedager = null,
         hendelser = hendelser,
@@ -131,6 +132,7 @@ object SnapshotTestdata {
         skjaeringstidspunkt = LocalDate.now(),
         tidslinje = emptyList(),
         vedtaksperiodeId = vedtaksperiodeId,
+        behandlingLukket = null,
         behandlingId = behandlingId,
         hendelser = emptyList(),
     )

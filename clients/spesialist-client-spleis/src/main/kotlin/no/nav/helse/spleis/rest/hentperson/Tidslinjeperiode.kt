@@ -3,6 +3,7 @@ package no.nav.helse.spleis.rest.hentperson
 import com.fasterxml.jackson.annotation.JsonSubTypes
 import com.fasterxml.jackson.annotation.JsonTypeInfo
 import java.math.BigDecimal
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -194,6 +195,7 @@ internal sealed interface Tidslinjeperiode {
     val erForkastet: Boolean
     val opprettet: LocalDateTime
     val vedtaksperiodeId: UUID
+    val behandlingLukket: Instant?
     val periodetilstand: Periodetilstand
     val skjaeringstidspunkt: LocalDate
     val pensjonsgivendeInntekter: List<PensjonsgivendeInntekt>
@@ -209,6 +211,7 @@ internal data class UberegnetPeriode(
     override val erForkastet: Boolean,
     override val opprettet: LocalDateTime,
     override val vedtaksperiodeId: UUID,
+    override val behandlingLukket: Instant?,
     override val periodetilstand: Periodetilstand,
     override val skjaeringstidspunkt: LocalDate,
     override val hendelser: List<Hendelse>,
@@ -228,6 +231,7 @@ internal data class BeregnetPeriode(
     override val erForkastet: Boolean,
     override val opprettet: LocalDateTime,
     override val vedtaksperiodeId: UUID,
+    override val behandlingLukket: Instant?,
     override val periodetilstand: Periodetilstand,
     override val skjaeringstidspunkt: LocalDate,
     override val hendelser: List<Hendelse>,

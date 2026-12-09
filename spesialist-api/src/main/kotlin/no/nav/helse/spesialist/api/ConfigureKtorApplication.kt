@@ -39,6 +39,7 @@ import no.nav.helse.spesialist.application.KrrRegistrertStatusHenter
 import no.nav.helse.spesialist.application.OpptegnelseListener
 import no.nav.helse.spesialist.application.PersonPseudoIdProvider
 import no.nav.helse.spesialist.application.PersoninfoHenter
+import no.nav.helse.spesialist.application.Snapshothenter
 import no.nav.helse.spesialist.application.tilgangskontroll.TilgangsgrupperTilBrukerroller
 import no.nav.helse.spesialist.application.tilgangskontroll.TilgangsgrupperTilTilganger
 import java.net.URI
@@ -64,6 +65,7 @@ fun configureKtorApplication(
     populasjonstilgangskontrollProvider: PopulasjonstilgangskontrollProvider,
     behandlingsstatistikkService: BehandlingsstatistikkService,
     saksbildeHenter: SaksbildeHenter,
+    snapshothenter: Snapshothenter,
 ) {
     with(ktorApplication) {
         install(CallId) { configureCallIdPlugin() }
@@ -114,6 +116,7 @@ fun configureKtorApplication(
                 personPseudoIdProvider = personPseudoIdProvider,
                 behandlingsstatistikkService = behandlingsstatistikkService,
                 saksbildeHenter = saksbildeHenter,
+                snapshothenter = snapshothenter,
             )
         }
     }

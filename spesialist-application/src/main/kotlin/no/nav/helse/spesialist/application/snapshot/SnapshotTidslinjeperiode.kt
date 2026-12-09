@@ -2,6 +2,7 @@ package no.nav.helse.spesialist.application.snapshot
 
 import no.nav.helse.spesialist.domain.Periode
 import java.math.BigDecimal
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -19,6 +20,7 @@ sealed interface SnapshotTidslinjeperiode {
     val tidslinje: List<SnapshotDag>
     val hendelser: List<SnapshotHendelse>
     val vedtaksperiodeId: UUID
+    val behandlingLukket: Instant?
 }
 
 data class SnapshotUberegnetPeriode(
@@ -34,6 +36,7 @@ data class SnapshotUberegnetPeriode(
     override val tidslinje: List<SnapshotDag>,
     override val hendelser: List<SnapshotHendelse>,
     override val vedtaksperiodeId: UUID,
+    override val behandlingLukket: Instant?,
     val arbeidsgiverperiode: List<Periode>? = null,
     val ventetid: List<Periode>? = null,
 ) : SnapshotTidslinjeperiode
@@ -51,6 +54,7 @@ data class SnapshotBeregnetPeriode(
     override val tidslinje: List<SnapshotDag>,
     override val hendelser: List<SnapshotHendelse>,
     override val vedtaksperiodeId: UUID,
+    override val behandlingLukket: Instant?,
     val forbrukteSykedager: Int?,
     val gjenstaendeSykedager: Int?,
     val maksdato: LocalDate,
@@ -80,4 +84,5 @@ data class SnapshotUkjentTidslinjeperiode(
     override val tidslinje: List<SnapshotDag>,
     override val hendelser: List<SnapshotHendelse>,
     override val vedtaksperiodeId: UUID,
+    override val behandlingLukket: Instant?,
 ) : SnapshotTidslinjeperiode

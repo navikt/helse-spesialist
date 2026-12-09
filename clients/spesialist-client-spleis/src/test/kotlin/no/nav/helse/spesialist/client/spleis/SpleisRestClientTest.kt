@@ -12,6 +12,7 @@ import org.intellij.lang.annotations.Language
 import org.junit.jupiter.api.extension.RegisterExtension
 import java.math.BigDecimal
 import java.net.URI
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.Test
@@ -165,6 +166,38 @@ class SpleisRestClientTest {
         assertEquals(null, uberegnetPeriode.ventetid)
         assertEquals(null, beregnetPeriode.arbeidsgiverperiode)
         assertEquals(null, beregnetPeriode.ventetid)
+        assertEquals(null, uberegnetPeriode.behandlingLukket)
+        assertEquals(null, beregnetPeriode.behandlingLukket)
+    }
+
+    @Test
+    fun `mapper behandlingLukket fra periodene`() {
+        setupStub(
+            okJson(
+                REALISTISK_PERSON_RESPONS
+                    .replaceFirst(
+                        "\"periodetype\": \"Forstegangsbehandling\",",
+                        "\"periodetype\": \"Forstegangsbehandling\", \"behandlingLukket\": null,",
+                    ).replaceFirst(
+                        "\"periodetype\": \"Forlengelse\",",
+                        "\"periodetype\": \"Forlengelse\", \"behandlingLukket\": \"2023-03-01T10:15:30.123456Z\",",
+                    ),
+            ),
+        )
+
+        val person = lagKlient().hentPerson(lagIdentitetsnummer().value)
+
+        assertNotNull(person)
+        val perioder =
+            person
+                .tilSnapshotPerson()
+                .arbeidsgivere
+                .single()
+                .behandlinger
+                .single()
+                .perioder
+        assertEquals(null, perioder[0].behandlingLukket)
+        assertEquals(Instant.parse("2023-03-01T10:15:30.123456Z"), perioder[1].behandlingLukket)
     }
 
     @Test

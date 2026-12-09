@@ -21,7 +21,7 @@ class ApiModule(
     private val sessionFactory: SessionFactory,
     private val opptegnelseListener: OpptegnelseListener,
     private val environmentToggles: EnvironmentToggles,
-    snapshothenter: Snapshothenter,
+    private val snapshothenter: Snapshothenter,
     private val krrRegistrertStatusHenter: KrrRegistrertStatusHenter,
     private val behandlendeEnhetHenter: BehandlendeEnhetHenter,
     private val forsikringsvurderingHenter: ForsikringsvurderingHenter,
@@ -86,6 +86,7 @@ class ApiModule(
             behandlingsstatistikkService = behandlingsstatistikkService,
             populasjonstilgangskontrollProvider = populasjonstilgangskontrollProvider,
             saksbildeHenter = saksbildeHenter,
+            snapshothenter = snapshothenter,
         )
     }
 }

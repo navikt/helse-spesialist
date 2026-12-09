@@ -69,6 +69,7 @@ fun Routing.restRoutes(
     personPseudoIdProvider: PersonPseudoIdProvider,
     behandlingsstatistikkService: BehandlingsstatistikkService,
     saksbildeHenter: SaksbildeHenter,
+    snapshothenter: Snapshothenter,
 ) {
     route("/api") {
         if (configuration.eksponerOpenApi) {
@@ -110,7 +111,7 @@ fun Routing.restRoutes(
             get(GetSaksbehandlerStansBehandler(), restAdapter)
             patch(PatchSaksbehandlerStansBehandler(), restAdapter)
 
-            get(GetSaksbehandlerhandlingerForPersonBehandler(), restAdapter)
+            get(GetSaksbehandlerhandlingerForPersonBehandler(snapshothenter), restAdapter)
 
             get(GetVeilederStansBehandler(), restAdapter)
             patch(PatchVeilederStansBehandler(), restAdapter)

@@ -9,6 +9,7 @@ import no.nav.helse.spesialist.db.QueryRunner
 import no.nav.helse.spesialist.domain.Identitetsnummer
 import no.nav.helse.spesialist.domain.SpleisBehandlingId
 import no.nav.helse.spesialist.domain.TotrinnsvurderingId
+import no.nav.helse.spesialist.domain.VedtaksperiodeId
 import no.nav.helse.spesialist.domain.saksbehandlerhandling.HandlingType
 import no.nav.helse.spesialist.domain.saksbehandlerhandling.Saksbehandlerhandling
 import no.nav.helse.spesialist.domain.saksbehandlerhandling.SaksbehandlerhandlingId
@@ -29,7 +30,8 @@ class PgSaksbehandlerhandlingRepository(
                 tidspunkt,
                 totrinnsvurdering_id,
                 skjaeringstidspunkt,
-                behandling_id
+                behandling_id,
+                vedtaksperiode_id
             )
             VALUES (
                 :id,
@@ -40,7 +42,8 @@ class PgSaksbehandlerhandlingRepository(
                 :tidspunkt,
                 :totrinnsvurdering_id,
                 :skjaeringstidspunkt,
-                :behandling_id
+                :behandling_id,
+                :vedtaksperiode_id
             )
             ON CONFLICT (handling_id) DO NOTHING
             """.trimIndent(),
@@ -53,6 +56,7 @@ class PgSaksbehandlerhandlingRepository(
             "totrinnsvurdering_id" to saksbehandlerhandling.totrinnsvurderingId?.value,
             "skjaeringstidspunkt" to saksbehandlerhandling.skjæringstidspunkt,
             "behandling_id" to saksbehandlerhandling.behandlingId?.value,
+            "vedtaksperiode_id" to saksbehandlerhandling.vedtaksperiodeId?.value,
         ).update()
     }
 
@@ -76,6 +80,7 @@ class PgSaksbehandlerhandlingRepository(
             tidspunkt = instant("tidspunkt"),
             skjæringstidspunkt = localDateOrNull("skjaeringstidspunkt"),
             behandlingId = uuidOrNull("behandling_id")?.let(::SpleisBehandlingId),
+            vedtaksperiodeId = uuidOrNull("vedtaksperiode_id")?.let(::VedtaksperiodeId),
             totrinnsvurderingId = longOrNull("totrinnsvurdering_id")?.let(::TotrinnsvurderingId),
         )
 }

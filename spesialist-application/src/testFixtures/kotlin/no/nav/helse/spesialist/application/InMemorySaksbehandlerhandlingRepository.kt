@@ -22,6 +22,7 @@ class InMemorySaksbehandlerhandlingRepository :
             tidspunkt = original.tidspunkt,
             skjæringstidspunkt = original.skjæringstidspunkt,
             behandlingId = original.behandlingId,
+            vedtaksperiodeId = original.vedtaksperiodeId,
             totrinnsvurderingId = original.totrinnsvurderingId,
         )
 }

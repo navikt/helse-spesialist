@@ -1,13 +1,22 @@
 package no.nav.helse.spesialist.api.rest.personer
 
 import io.ktor.http.HttpStatusCode
+import io.mockk.every
 import no.nav.helse.spesialist.api.IntegrationTestFixture
 import no.nav.helse.spesialist.api.rest.ApiHandlingType
 import no.nav.helse.spesialist.api.rest.ApiSaksbehandlerhandling
+import no.nav.helse.spesialist.application.snapshot.SnapshotArbeidsgiver
+import no.nav.helse.spesialist.application.snapshot.SnapshotBehandling
+import no.nav.helse.spesialist.application.snapshot.SnapshotInntektstype
+import no.nav.helse.spesialist.application.snapshot.SnapshotPeriodetilstand
+import no.nav.helse.spesialist.application.snapshot.SnapshotPeriodetype
+import no.nav.helse.spesialist.application.snapshot.SnapshotPerson
+import no.nav.helse.spesialist.application.snapshot.SnapshotUberegnetPeriode
 import no.nav.helse.spesialist.domain.Identitetsnummer
 import no.nav.helse.spesialist.domain.SpleisBehandlingId
 import no.nav.helse.spesialist.domain.Totrinnsvurdering
 import no.nav.helse.spesialist.domain.TotrinnsvurderingId
+import no.nav.helse.spesialist.domain.VedtaksperiodeId
 import no.nav.helse.spesialist.domain.saksbehandlerhandling.HandlingType
 import no.nav.helse.spesialist.domain.saksbehandlerhandling.Saksbehandlerhandling
 import no.nav.helse.spesialist.domain.saksbehandlerhandling.SaksbehandlerhandlingId
@@ -101,6 +110,61 @@ class GetSaksbehandlerhandlingerForPersonBehandlerTest {
     }
 
     @Test
+    fun `kobler handling med vedtaksperiodeId til behandlingen som var åpen da handlingen ble gjort`() {
+        // Given:
+        val person = lagPerson().also(sessionContext.personRepository::lagre)
+        val personPseudoId = integrationTestFixture.personPseudoIdProvider.nyPersonPseudoId(person.id)
+        val vedtaksperiodeId = UUID.randomUUID()
+        val lukketFør = UUID.randomUUID()
+        val åpenVedHandlingen = UUID.randomUUID()
+        val handling =
+            lagHandling(
+                identitetsnummer = person.id,
+                tidspunkt = Instant.parse("2026-10-02T10:00:00Z"),
+                vedtaksperiodeId = VedtaksperiodeId(vedtaksperiodeId),
+            ).also(sessionContext.saksbehandlerhandlingRepository::lagre)
+        every { integrationTestFixture.snapshothenterMock.hentPerson(person.id.value) } returns
+            SnapshotPerson(
+                arbeidsgivere =
+                    listOf(
+                        SnapshotArbeidsgiver(
+                            organisasjonsnummer = "999999999",
+                            ghostPerioder = emptyList(),
+                            behandlinger =
+                                listOf(
+                                    SnapshotBehandling(
+                                        id = UUID.randomUUID(),
+                                        perioder =
+                                            listOf(
+                                                lagUberegnetPeriode(vedtaksperiodeId, åpenVedHandlingen, behandlingLukket = null),
+                                            ),
+                                    ),
+                                    SnapshotBehandling(
+                                        id = UUID.randomUUID(),
+                                        perioder =
+                                            listOf(
+                                                lagUberegnetPeriode(vedtaksperiodeId, lukketFør, Instant.parse("2026-10-01T10:00:00Z")),
+                                            ),
+                                    ),
+                                ),
+                        ),
+                    ),
+                dodsdato = null,
+                fodselsnummer = person.id.value,
+                vilkarsgrunnlag = emptyList(),
+            )
+
+        // When:
+        val response = hent(personPseudoId.value)
+
+        // Then:
+        assertEquals(HttpStatusCode.OK.value, response.status)
+        val body = response.body<List<ApiSaksbehandlerhandling>>().single()
+        assertEquals(handling.handlingId, body.handlingId)
+        assertEquals(åpenVedHandlingen, body.behandlingId)
+    }
+
+    @Test
     fun `returnerer tom liste når personen ikke har handlinger`() {
         // Given:
         val person = lagPerson().also(sessionContext.personRepository::lagre)
@@ -136,6 +200,7 @@ class GetSaksbehandlerhandlingerForPersonBehandlerTest {
         totrinnsvurderingId: TotrinnsvurderingId? = null,
         skjæringstidspunkt: LocalDate? = null,
         behandlingId: SpleisBehandlingId? = null,
+        vedtaksperiodeId: VedtaksperiodeId? = null,
     ) = Saksbehandlerhandling.ny(
         id = SaksbehandlerhandlingId(UUID.randomUUID()),
         identitetsnummer = identitetsnummer,
@@ -145,6 +210,27 @@ class GetSaksbehandlerhandlingerForPersonBehandlerTest {
         tidspunkt = tidspunkt,
         skjæringstidspunkt = skjæringstidspunkt,
         behandlingId = behandlingId,
+        vedtaksperiodeId = vedtaksperiodeId,
         totrinnsvurderingId = totrinnsvurderingId,
+    )
+
+    private fun lagUberegnetPeriode(
+        vedtaksperiodeId: UUID,
+        behandlingId: UUID,
+        behandlingLukket: Instant?,
+    ) = SnapshotUberegnetPeriode(
+        behandlingId = behandlingId,
+        erForkastet = false,
+        fom = LocalDate.parse("2026-09-01"),
+        tom = LocalDate.parse("2026-09-30"),
+        inntektstype = SnapshotInntektstype.ENARBEIDSGIVER,
+        opprettet = LocalDateTime.parse("2026-09-01T00:00:00"),
+        periodetype = SnapshotPeriodetype.FORSTEGANGSBEHANDLING,
+        periodetilstand = SnapshotPeriodetilstand.TILGODKJENNING,
+        skjaeringstidspunkt = LocalDate.parse("2026-09-01"),
+        tidslinje = emptyList(),
+        hendelser = emptyList(),
+        vedtaksperiodeId = vedtaksperiodeId,
+        behandlingLukket = behandlingLukket,
     )
 }

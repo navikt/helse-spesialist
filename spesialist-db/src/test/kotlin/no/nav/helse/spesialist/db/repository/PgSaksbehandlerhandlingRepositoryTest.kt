@@ -4,6 +4,7 @@ import no.nav.helse.spesialist.db.AbstractDBIntegrationTest
 import no.nav.helse.spesialist.domain.Identitetsnummer
 import no.nav.helse.spesialist.domain.SpleisBehandlingId
 import no.nav.helse.spesialist.domain.TotrinnsvurderingId
+import no.nav.helse.spesialist.domain.VedtaksperiodeId
 import no.nav.helse.spesialist.domain.saksbehandlerhandling.HandlingType
 import no.nav.helse.spesialist.domain.saksbehandlerhandling.Saksbehandlerhandling
 import no.nav.helse.spesialist.domain.saksbehandlerhandling.SaksbehandlerhandlingId
@@ -100,6 +101,18 @@ class PgSaksbehandlerhandlingRepositoryTest : AbstractDBIntegrationTest() {
         assertEquals(eldst.behandlingId, funnetEldst.behandlingId)
     }
 
+    @Test
+    fun `finnAlle henter handling koblet til en vedtaksperiode`() {
+        val person = opprettPerson()
+        val vedtaksperiodeId = VedtaksperiodeId(UUID.randomUUID())
+        repository.lagre(lagSaksbehandlerhandling(identitetsnummer = person.id, vedtaksperiodeId = vedtaksperiodeId))
+
+        val funnet = repository.finnAlle(person.id).single()
+
+        assertEquals(vedtaksperiodeId, funnet.vedtaksperiodeId)
+        assertNull(funnet.behandlingId)
+    }
+
     private fun lagSaksbehandlerhandling(
         identitetsnummer: Identitetsnummer,
         handlingId: UUID = UUID.randomUUID(),
@@ -107,6 +120,7 @@ class PgSaksbehandlerhandlingRepositoryTest : AbstractDBIntegrationTest() {
         totrinnsvurderingId: TotrinnsvurderingId? = null,
         skjæringstidspunkt: LocalDate? = null,
         behandlingId: SpleisBehandlingId? = null,
+        vedtaksperiodeId: VedtaksperiodeId? = null,
     ) = Saksbehandlerhandling.ny(
         id = SaksbehandlerhandlingId(UUID.randomUUID()),
         identitetsnummer = identitetsnummer,
@@ -116,6 +130,7 @@ class PgSaksbehandlerhandlingRepositoryTest : AbstractDBIntegrationTest() {
         tidspunkt = tidspunkt,
         skjæringstidspunkt = skjæringstidspunkt,
         behandlingId = behandlingId,
+        vedtaksperiodeId = vedtaksperiodeId,
         totrinnsvurderingId = totrinnsvurderingId,
     )
 

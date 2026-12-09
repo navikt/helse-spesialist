@@ -13,6 +13,7 @@ import no.nav.helse.spesialist.domain.Identitetsnummer
 import no.nav.helse.spesialist.domain.NAVIdent
 import no.nav.helse.spesialist.domain.SpleisBehandlingId
 import no.nav.helse.spesialist.domain.Totrinnsvurdering
+import no.nav.helse.spesialist.domain.VedtaksperiodeId
 import no.nav.helse.spesialist.domain.saksbehandlerhandling.HandlingType
 import no.nav.helse.spesialist.domain.saksbehandlerhandling.Saksbehandlerhandling
 import no.nav.helse.spesialist.domain.saksbehandlerhandling.SaksbehandlerhandlingId
@@ -28,7 +29,7 @@ class SaksbehandlerhandlingRiver : TransaksjonellRiver() {
         River.PacketValidation {
             it.requireKey("@id", "fødselsnummer", "saksbehandlerIdent", "handlingId", "tidspunkt", "kreverTotrinnsvurdering")
             it.requireAny("handlingType", HandlingType.entries.map { type -> type.name })
-            it.interestedIn("skjæringstidspunkt", "behandlingId")
+            it.interestedIn("skjæringstidspunkt", "behandlingId", "vedtaksperiodeId")
         }
 
     override fun transaksjonellOnPacket(
@@ -59,6 +60,7 @@ class SaksbehandlerhandlingRiver : TransaksjonellRiver() {
                 tidspunkt = packet["tidspunkt"].asInstant(),
                 skjæringstidspunkt = packet["skjæringstidspunkt"].asLocalDateOrNull(),
                 behandlingId = packet["behandlingId"].asUUIDOrNull()?.let { SpleisBehandlingId(it) },
+                vedtaksperiodeId = packet["vedtaksperiodeId"].asUUIDOrNull()?.let { VedtaksperiodeId(it) },
             )
 
         transaksjon.saksbehandlerhandlingRepository.lagre(saksbehandlerhandling)

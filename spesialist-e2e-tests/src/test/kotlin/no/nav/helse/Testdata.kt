@@ -62,6 +62,7 @@ object Testdata {
                                             SnapshotBeregnetPeriode(
                                                 behandlingId = UUID.randomUUID(),
                                                 vedtaksperiodeId = vedtaksperiodeId,
+                                                behandlingLukket = null,
                                                 utbetaling = utbetaling,
                                                 erForkastet = false,
                                                 fom = 1.januar(2020),

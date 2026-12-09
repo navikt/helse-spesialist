@@ -155,6 +155,7 @@ internal fun UberegnetPeriode.tilSnapshotUberegnetPeriode() =
         tidslinje = tidslinje.map { it.tilSnapshotDag() },
         hendelser = hendelser.map { it.tilSnapshotHendelse() },
         vedtaksperiodeId = vedtaksperiodeId,
+        behandlingLukket = behandlingLukket,
         arbeidsgiverperiode = arbeidsgiverperiode?.tilPerioder(),
         ventetid = ventetid?.tilPerioder(),
     )
@@ -173,6 +174,7 @@ internal fun BeregnetPeriode.tilSnapshotBeregnetPeriode() =
         tidslinje = tidslinje.map { it.tilSnapshotDag() },
         hendelser = hendelser.map { it.tilSnapshotHendelse() },
         vedtaksperiodeId = vedtaksperiodeId,
+        behandlingLukket = behandlingLukket,
         forbrukteSykedager = forbrukteSykedager,
         gjenstaendeSykedager = gjenstaendeSykedager,
         maksdato = maksdato,

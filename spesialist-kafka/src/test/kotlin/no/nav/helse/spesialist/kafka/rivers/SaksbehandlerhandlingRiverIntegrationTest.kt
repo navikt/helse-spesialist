@@ -4,6 +4,7 @@ import com.github.navikt.tbd_libs.rapids_and_rivers.test_support.TestRapid
 import no.nav.helse.spesialist.domain.Identitetsnummer
 import no.nav.helse.spesialist.domain.SpleisBehandlingId
 import no.nav.helse.spesialist.domain.Totrinnsvurdering
+import no.nav.helse.spesialist.domain.VedtaksperiodeId
 import no.nav.helse.spesialist.domain.saksbehandlerhandling.HandlingType
 import no.nav.helse.spesialist.domain.testfixtures.testdata.lagPerson
 import no.nav.helse.spesialist.domain.testfixtures.testdata.lagSaksbehandler
@@ -221,6 +222,49 @@ class SaksbehandlerhandlingRiverIntegrationTest {
     }
 
     @Test
+    fun `lagrer handling koblet til en vedtaksperiode`() {
+        // Given:
+        val identitetsnummer = lagPerson().id
+        val vedtaksperiodeId = UUID.randomUUID()
+
+        // When:
+        testRapid.sendTestMessage(
+            saksbehandlerhandlingMelding(
+                identitetsnummer = identitetsnummer,
+                handlingType = "GRADERTE_ANDRE_YTELSER_ENDRET",
+                kreverTotrinnsvurdering = false,
+                vedtaksperiodeId = vedtaksperiodeId,
+            ),
+        )
+
+        // Then:
+        val handling = sessionContext.saksbehandlerhandlingRepository.alle().single()
+        assertEquals(VedtaksperiodeId(vedtaksperiodeId), handling.vedtaksperiodeId)
+        assertNull(handling.behandlingId)
+    }
+
+    @Test
+    fun `avviser melding med både behandlingId og vedtaksperiodeId`() {
+        // Given:
+        val identitetsnummer = lagPerson().id
+
+        // When:
+        assertThrows<IllegalArgumentException> {
+            testRapid.sendTestMessage(
+                saksbehandlerhandlingMelding(
+                    identitetsnummer = identitetsnummer,
+                    kreverTotrinnsvurdering = false,
+                    behandlingId = UUID.randomUUID(),
+                    vedtaksperiodeId = UUID.randomUUID(),
+                ),
+            )
+        }
+
+        // Then:
+        assertEquals(0, sessionContext.saksbehandlerhandlingRepository.alle().size)
+    }
+
+    @Test
     fun `feiler på melding uten kreverTotrinnsvurdering`() {
         // Given:
         val identitetsnummer = lagPerson().id
@@ -265,12 +309,14 @@ class SaksbehandlerhandlingRiverIntegrationTest {
         kreverTotrinnsvurdering: Boolean?,
         skjæringstidspunkt: LocalDate? = null,
         behandlingId: UUID? = null,
+        vedtaksperiodeId: UUID? = null,
     ): String {
         val valgfrieFelter =
             listOfNotNull(
                 kreverTotrinnsvurdering?.let { "\"kreverTotrinnsvurdering\": $it" },
                 skjæringstidspunkt?.let { "\"skjæringstidspunkt\": \"$it\"" },
                 behandlingId?.let { "\"behandlingId\": \"$it\"" },
+                vedtaksperiodeId?.let { "\"vedtaksperiodeId\": \"$it\"" },
             ).joinToString(separator = "") { ",\n  $it" }
 
         @Language("JSON")
