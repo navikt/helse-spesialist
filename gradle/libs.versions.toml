@@ -1,10 +1,10 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 flyway = "13.13.0"
 kotlinx-coroutines = "1.11.0"
 rapidsAndRivers = "2026111908531795074794"
 tbdLibs = "20261202.0840"
-sykepengerGradlePlugins = "20261202.0800"
+sykepengerGradlePlugins = "20261209.1504"
 testcontainers = "2.0.5"
 smiley4KtorOpenapiTools = "5.7.0"
 smiley4SchemaKenerator = "2.7.2"
