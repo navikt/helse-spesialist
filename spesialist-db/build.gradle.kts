@@ -18,4 +18,5 @@ dependencies {
 
     testImplementation(testFixtures(project(":spesialist-application")))
     testImplementation(testFixtures(project(":spesialist-domain")))
+    testImplementation(libs.bundles.flyway.postgres)
 }
